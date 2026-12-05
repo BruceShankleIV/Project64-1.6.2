@@ -1056,6 +1056,11 @@ LRESULT CALLBACK Main_Proc(HWND hWnd,UINT uMsg,WPARAM wParam,LPARAM lParam) {
 				inFullScreen=FALSE;
 				UsuallyonTopWindow(hWnd);
 				if (AutoHide) ShowCursor(TRUE);
+				if (CPU_Paused) {
+					HMENU hMenu=GetMenu(hMainWindow),hSubMenu=GetSubMenu(hMenu,1);
+					MenuSetText(hSubMenu,1,GS(MENU_RESUME),"F2/Shift+Caps Lock");
+					SendMessage(hStatusWnd,SB_SETTEXT,0,(LPARAM)GS(MSG_CPU_PAUSED));
+				}
 			} else {
 				if (UsuallyonTop) SetWindowPos(hWnd,HWND_NOTOPMOST,0,0,0,0,SWP_NOMOVE|SWP_NOREPOSITION|SWP_NOSIZE);
 				ChangeWindow();

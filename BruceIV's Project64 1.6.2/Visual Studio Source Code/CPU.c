@@ -440,17 +440,6 @@ void ProcessMessages () {
 		}
 	}
 }
-void DisplayEmulationSpeed () {
-	if (CurrentFrame>(9<<3)) {
-		LARGE_INTEGER Total;
-		char Message[9];
-		int count;
-		Total.QuadPart=0;
-		for (count=0;count<9;count++) Total.QuadPart+=Frames[count].QuadPart;
-		sprintf(Message,"%.0f%%",Frequency.QuadPart*100/((double)Total.QuadPart*60/72));
-		SendMessage(hStatusWnd,SB_SETTEXT,1,(LPARAM)Message);
-	}
-}
 void DoSomething (void) {
 	if (CPU_Action.CloseCPU) {
 		CoUninitialize();
@@ -465,13 +454,14 @@ void DoSomething (void) {
 		DoIntrException(FALSE);
 	}
 	if (CPU_Action.Pause) {
-		HMENU hMenu=GetMenu(hMainWindow),hSubMenu=GetSubMenu(hMenu,1);
-		MenuSetText(hSubMenu,1,GS(MENU_RESUME),"F2/Shift+Caps Lock");
+		if (!inFullScreen) {
+			HMENU hMenu=GetMenu(hMainWindow),hSubMenu=GetSubMenu(hMenu,1);
+			MenuSetText(hSubMenu,1,GS(MENU_RESUME),"F2/Shift+Caps Lock");
+			SendMessage(hStatusWnd,SB_SETTEXT,0,(LPARAM)GS(MSG_CPU_PAUSED));
+		}
 		CurrentFrame=0;
 		CPU_Paused=TRUE;
 		CPU_Action.Pause=FALSE;
-		SendMessage(hStatusWnd,SB_SETTEXT,0,(LPARAM)GS(MSG_CPU_PAUSED));
-		DisplayEmulationSpeed();
 		if (CPU_Paused) SuspendThread(hCPU);
 	}
 	CPU_Action.DoSomething=FALSE;
@@ -540,7 +530,6 @@ void InPermLoop (void) {
 	if ((STATUS_REGISTER&STATUS_IE)==0||(STATUS_REGISTER&STATUS_EXL)!=0||(STATUS_REGISTER&STATUS_ERL)!=0||(STATUS_REGISTER&0xFF00)==0) {
 		if (UpdateScreen!=0) {UpdateScreen();}
 		CurrentFrame=0;
-		DisplayEmulationSpeed();
 		HandleEmulationCrash("InPermLoop-(STATUS_REGISTER&STATUS_IE )==0||(STATUS_REGISTER&STATUS_EXL)!=0||(STATUS_REGISTER&STATUS_ERL)!=0||(STATUS_REGISTER&0xFF00)==0");
 	}
 	/*check sound playing*/
@@ -814,7 +803,15 @@ void RefreshScreen () {
 		QueryPerformanceCounter(&Time);
 		Frames[(CurrentFrame>>3) % 9].QuadPart=Time.QuadPart-LastFrame.QuadPart;
 		LastFrame.QuadPart=Time.QuadPart;
-		DisplayEmulationSpeed();
+		if (CurrentFrame>(9<<3)) {
+			LARGE_INTEGER Total;
+			char Message[9];
+			int count;
+			Total.QuadPart=0;
+			for (count=0;count<9;count++) Total.QuadPart+=Frames[count].QuadPart;
+			sprintf(Message,"%.0f%%",Frequency.QuadPart*100/((double)Total.QuadPart*60/72));
+			SendMessage(hStatusWnd,SB_SETTEXT,1,(LPARAM)Message);
+		}
 	}
 	CurrentFrame+=1;
 	__try {
