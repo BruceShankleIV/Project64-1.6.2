@@ -2320,7 +2320,7 @@ void StartRecompilerCPU (void) {
 		VirtualFree(OrigMem,0,MEM_RELEASE);
 		OrigMem=0;
 	}
-	if (GfxRomOpen!=0&&(!inFullScreen||strcmp(GfxDLL,"Icepir8sLegacyLLE.dll")==0)) GfxRomOpen();
+	if (GfxRomOpen!=0&&!(strcmp(GfxDLL,"Jabo_Direct3D8.dll")==0&&inFullScreen)) GfxRomOpen();
 	if (ContRomOpen!=0&&!GLideN64NeedsToBeSetupFirst) ContRomOpen();
 	ResetRecompCode();
 	memset(&N64_Blocks,0,sizeof(N64_Blocks));
