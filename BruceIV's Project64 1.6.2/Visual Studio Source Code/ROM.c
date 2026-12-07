@@ -677,7 +677,6 @@ void OpenChosenFile(void) {
 		if (RomName[count]==' ') RomName[count]='\0';
 		else if (RomName[count]!='\0') count=-1;
 	}
-	CloseCheatWindow();
 	sprintf(String,"PJ64 V 1.6.2\\Configuration");
 	lResult=RegOpenKeyEx(HKEY_CURRENT_USER,String,0,KEY_ALL_ACCESS,&hKeyResults);
 	if (lResult==ERROR_SUCCESS) {
@@ -697,6 +696,7 @@ void OpenChosenFile(void) {
 		EnableWindow(hRomList,FALSE);
 	}
 	SetCurrentSaveState(hMainWindow,ID_CURRENTSAVE_DEFAULT);
+	CloseCheatWindow();
 	HandlePluginsAndEmulationStartup();
 	if (AutoFullScreen) {
 		timeBeginPeriod(16);
