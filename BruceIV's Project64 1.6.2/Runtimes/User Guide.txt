@@ -512,7 +512,8 @@ https://www.youtube.com/watch?v=i7jjsZKoM3A
 https://www.youtube.com/watch?v=hNb3cYtNDC8
 
 Cheat.ini (Cheat Database) - Original by Gent, further modified/improved by Bruce IV with added/modified
-code from Miro and MTA in collaboration.
+code from Miro and MTA in collaboration. "Owl Saves Don't Interrupt Gameplay or Expire" ASM uploaded by
+Admentus, translated into GS by idc5580. Sun's Song GS submitted by idc5580.
 
 Dutch by lilycatx, Russian by SatanNintendo, French by Andzura, Brazilian Portugese by TrulyNaN. + DeepL
 
