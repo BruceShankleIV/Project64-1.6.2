@@ -349,7 +349,7 @@ void LoadSettings () {
 	long lResult;
 	// APP NON-PLUGIN DEFAULTS
 	SystemUseCache=REG_CACHE_ON;
-	SystemProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_OFF;
+	SystemProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_ON;
 	SystemCF=2;
 	AutoSleep=FALSE;
 	ForceDisableTLB=FALSE;
@@ -406,7 +406,7 @@ void LoadSettings () {
 		lResult=RegQueryValueEx(hKeyResults,"Always Autodetect With 16kbit",0,&Type,(BYTE*)(&ForceAuto16kbit),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {ForceAuto16kbit=FALSE;}
 		lResult=RegQueryValueEx(hKeyResults,"Protect Memory / Enlarge Buffer",0,&Type,(LPBYTE)(&SystemProtectMemoryEnlargeBuffer),&Bytes);
-		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SystemProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_OFF;}
+		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SystemProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_ON;}
 		lResult=RegQueryValueEx(hKeyResults,"Register Caching",0,&Type,(LPBYTE)(&SystemUseCache),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SystemUseCache=REG_CACHE_ON;}
 		lResult=RegQueryValueEx(hKeyResults,"Counter Factor",0,&Type,(LPBYTE)(&SystemCF),&Bytes);

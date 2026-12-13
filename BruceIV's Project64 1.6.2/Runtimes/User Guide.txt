@@ -70,6 +70,8 @@ Project64 Legacy Icepir8's LLE - This plugin is faithful to the graphics of an o
 				 its blurry low resolution low level style. However, it does not support
 				 F3DEX3 like GLideN64 does and also has a compatibility issue with Pmem.
 				 My 3rd favorite video plugin, useful for graphics very close to an N64.
+				 Note: This video plugin isn't very stable in 1.6.2 V26-R1.08 and later,
+				 since the Protect Memory setting is enabled by default for stability!!!
 
 Jabo's Direct3D8 1.6.2 - This is my personal favorite video plugin for these reasons:
 			* No screen tearing in fullscreen
@@ -340,7 +342,7 @@ satisfying gaming experience, but this remains a game specific setting since som
 without lag. To know when you can get by with this requires in-game testing. Disabling lag can reduce
 performance and increase boot times, so this setting should be used carefully and with caution!
 
-Protect Memory / Enlarge Buffer: By default, off but changeable from the advanced tab
+Protect Memory / Enlarge Buffer: By default, on but changeable from the advanced tab
 This is a self-modifying code emulation setting and the “Larger Compile Buffer” option added in v1.4 put
 into one unified setting since they work best together. This should be kept off as much as you possibly
 can since enabling it can introduce stutter and performance problems, but sometimes it's needed. You'll
