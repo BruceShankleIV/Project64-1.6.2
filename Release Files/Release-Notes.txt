@@ -31,7 +31,11 @@ V26 Release 1.05 - Fixed Pause/Resume functions, change CloseCheatWindow locatio
 V26 Release 1.06 - Refresh maximize option, fix condition for snapshots, c-up mapped to back button so now all c-buttons are mapped to buttons, database updates including fix for powder keg not obtainable (via corrupted powder keg save data caused by a broken inf items cheat which now both of these should be completely patched) and including support for first release (Demo) of "Curse of the Forgotten", fixed an RSP message
 V26 Release 1.07 - Fixed fullscreen resets for GLideN64/Glide64 (while maintaining the fix for Jabo's D3D8 fullscreen resets with FSAA enabled), upstreamed gamecontrollerdb to the latest one, updated crc for new update of mm hack demo.
 V26 Release 1.08 - Fix pause/resume not being updated when pausing in fullscreen and then exiting, removed leftover displayFPS function, added "Press L & D-Down to Change Age" from MTA for OoT 1.0 entries with the epona sfx fix and serial repeator compression, delay function call of CloseCheatWindow to hopefully fix a bug, "Owl Saves Don't Interrupt Gameplay or Expire" and Sun's Song GS for Majora's Mask, Protect Memory ON for MM entries to fix any smc-related crashes and make protect memory on by default.
+V26 Release 1.09 WIP - Updated CRC for OoT soccer hack, sort the Game.ini a little, use older version of Jabo's DirectInput for PJ64 1.6.1 to avoid regressions with Gent's version where setup mode can freeze and old profiles don't work.
 
 TODO Changes:
 V26 Release 1.09 - Test any games which were set to Change Memory & Cache SCM which aren't now set to protect memory and update status/plugin notes when changing to Protect Memory (due to Ice LLE incompatibility).
 V27 - Add “dual analog” input mode like seen in other emulation applications. Can benefit some hacks like Treble in Paradise (game entry not added yet).
+
+Ideas:
+Reimplement Change Memory & Cache so Ice LLE can be compatible with Majora's Mask and possibly others (confirmed that the default/Check Memory Advance does not work properly for Majora's Mask and ROMhacks by extension, but Change Memory & Cache is known to be unreliable. Protect Memory is reliable, but for some reason does not work with Ice LLE for certain games including Majora's Mask).

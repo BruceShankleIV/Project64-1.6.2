@@ -1,0 +1,45 @@
+This is a list of games which used Change Memory & Cache SCM in a PJ64 1.6 DB.
+In PJ64 1.6.2, Change Memory & Cache was abandoned due to it being unreliable.
+Because of this, it means these games currently should be tested to see if the
+Protect Memory / Enlarge Buffer setting is needed to be enabled for any one of
+these game entries (including all regions of each one).
+
+Highlights are:
+* Castlevania
+* F-ZERO X
+* Goldeneye 007
+* Mario Tennis
+* Smash Brothers
+* Pokémon Stadium 1/2
+
+
+64 Hanafuda - Tenshi no Yakusoku
+64 Oozumou 2
+Aidyn Chronicles - The First Mage
+Air Boarder 64
+Bass Rush - ECOGEAR PowerWorm Championship (J)
+Beetle Adventure Racing
+Castlevania
+Dance Dance Revolution - Disney Dancing Museum
+Derby Stallion 64
+F-ZERO X
+Ganbare Goemon - Neo Momoyama Bakufu no Odori
+Ganbare Goemon - Derodero Douchuu Obake Tenkomori
+Ganbare! Nippon! Olympics 2000
+Gex 3 - Deep Cover Gecko
+Goldeneye 007
+Harukanaru Augusta - Masters '98
+Iggy's Reckin' Balls - Old core note: "hang after race?"
+Itoi Shigesato no Bass Tsuri No. 1 Kettei Ban!
+Jikkyou G1 Stable
+Jikkyou Powerful Pro Yakyuu 4
+Mahjong Master
+Mario Tennis
+Morita Shougi 64
+Mystical Ninja Starring Goemon
+Smash Brothers
+Onegai Monsters
+Pachinko 365 Nichi
+Pokémon Stadium 1/2
+SD Hiryuu no Ken Densetsu
+Tsumi to Batsu - Hoshi no Keishousha

@@ -117,11 +117,10 @@ Shankle's LINK's AziAudio [SEP2023] (1.0) - Great general-use option and sound p
 
 Input (controller) plugin:
 
-Jabo's DirectInput7 1.6.2 - Unless this is your preferred input plugin for its ease of setup, you should
-			    use a different input plugin if your PC supports a different input plugin...
-			    It's bad for keyboard because there is no binding to allow precision aiming.
-			    And you can't map the controller's buttons to the N64 buttons: it's reverse.
-			    Despite all the negatives, this is the default since it works for everybody.
+Jabo's DirectInput7 1.6.2 - The setup option added in later versions is gone due to it being unstable!!!
+			    Use a different input plugin if your PC supports a different input plugin...
+			    This is only the default since it's backwards compatible with prior profiles
+			    and works on all systems.
 
 Shankle's N-Rage's DirectInput8 1.6.2 - Enable XInput if your device uses XInput (Xbox 360 Controllers).
 					This is a very solid plugin, a few games need it to work at all.
@@ -470,7 +469,7 @@ Jabo's Direct3D8 1.6.2 - Jabo, with changes to suit this project from Bruce Shan
 Jabo's DirectSound 1.6.2 - Jabo, with changes to suit this project from Bruce Shankle IV/me.
 No Audio Plugin - Project64 Legacy Team.
 Shankle's LINK's AziAudio [SEP2023] (1.0) - Azimer, aglab2, and Bruce Shankle IV/me.
-Jabo's DirectInput7 1.6.2 - Jabo & Gent, 1.6.2 updated app-synced build by Bruce Shankle IV/me.
+Jabo's DirectInput7 1.6.2 - Jabo, 1.6.2 updated app-synced build by Bruce Shankle IV/me.
 
 Shankle's N-Rage's DirectInput8 1.6.2 -
 

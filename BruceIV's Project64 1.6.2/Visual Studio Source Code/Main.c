@@ -1643,7 +1643,7 @@ void TerminatePreviousInstance () {
 	}
 }
 int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpszArgs,int nWinMode) {
-	const char*regPaths[]={"PJ64 V 1.6.2\\Jabo Ver1.6.2 Regs\\Direct3D8 1.6.2","PJ64 V 1.6.2\\Jabo Ver1.6.2 Regs\\DirectInput7 1.6.2   ",};
+	const char*regPaths[]={"PJ64 V 1.6.2\\Jabo Ver1.6.2 Regs\\Direct3D8 1.6.2","PJ64 V 1.6.2\\Jabo Ver1.6.2 Regs\\DirectInput7 1.6.2",};
 	int screenHeight=GetSystemMetrics(SM_CYSCREEN),screenWidth=GetSystemMetrics(SM_CXSCREEN),i;
 	char*IniFile,String[256],String2[256],title[256];
 	HKEY hKeyResults;	
@@ -1736,7 +1736,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpszArgs,in
 #elif MODERN_PLUGINS
 #define PLUGINS "Modern Plugins - Project64_Modern.exe uses GLideN64 Video, Azi Audio, and N-Rage's Input as default plugins for modern PC's and modern ROMhacks. Switching to Jabo's D3D8 is necessary for most legacy ROMhacks."
 #endif
-		sprintf(IntroMessage,"Project64 1.6.2 is a personal update of Project64 1.6.1 made to enjoy retail and ROMhack games with most PC's.\n\n\n%s\n\n\nSee User Guide for my contact info and helpful information, especially regarding personal/legal usage, plugin details, running ROMhacks, using the ROM Browser/ROM Notes system, and Advanced Settings. Please be patient if expecting a response from contacting me as I am usually quite busy. Credits are found towards the very bottom of Visual Studio Source Code/Main.h (view from Visual Studio with the .vcxproj file or open with a notepad app) and the User Guide.\n\n\n- Edwin Bruce Shankle IV\n\nP.S. I'll be taking time to focus on other N64 projects and my personal well being before managing production of version 27! If you want an updated version of my build, you'll have to do it yourself by modifying the included visual studio source code. I suggest building this project using the v120_xp toolset from installing Visual Studio Community 2013 until I'm around to develop and release another update of my project again. Sorry for this inconvenience and good luck with your usage of this application playing retail and ROMhacked retail games",PLUGINS);
+		sprintf(IntroMessage,"Project64 1.6.2 is a personal update of Project64 1.6.1 made to enjoy retail and ROMhack games with most PC's.\n\n\n%s\n\n\nSee User Guide for my contact info and helpful information, especially regarding personal and legal usage, plugin details, running ROMhacks, using the ROM Browser and Notes systems, and Advanced Settings. Please be patient if expecting an answer from contacting me as I am busy working sometimes. Credits are found towards the very bottom of Visual Studio Source Code/Main.h (view from Visual Studio with the .vcxproj file or open with a notepad app) and the User Guide.\n\n\n- Edwin Bruce Shankle IV\n\nP.S. I'll be taking time to focus on other N64 projects and my personal well being before managing production of version 27! If you want an updated version of my build, you'll have to do it yourself by modifying the included visual studio source code. I suggest building this project using the v120_xp toolset from installing Visual Studio Community 2013 until I'm around to develop and release another update of my project again. Sorry for this inconvenience and good luck with your usage of this application playing retail and ROMhacked retail games",PLUGINS);
 		MessageBox(0,IntroMessage,AppName,MB_OK|MB_ICONINFORMATION|MB_SETFOREGROUND);
 	}
 	ShowWindow(hMainWindow,SW_SHOW);

@@ -1,6 +1,6 @@
-## About
+## About / Project Intro
 
-Project64 1.6.2 is a personal update of Project64 1.6.1 made to enjoy retail and ROMhack games with most PC's. See User Guide for helpful information, especially regarding personal/legal usage, plugin details, running ROMhacks, using the ROM Browser/ROM Notes system, and Advanced Settings. Please be patient if expecting a response from contacting me as I am usually quite busy.
+Project64 1.6.2 is a personal update of Project64 1.6.1 made to enjoy retail and ROMhack games with most PC's.\n\n\n%s\n\n\nSee User Guide for my contact info and helpful information, especially regarding personal and legal usage, plugin details, running ROMhacks, using the ROM Browser and Notes systems, and Advanced Settings. Please be patient if expecting an answer from contacting me as I am busy working sometimes.
 
 Contact Info
 My email: bruceiv.shankle@gmail.com
@@ -111,7 +111,7 @@ Jabo's Direct3D8 1.6.2 - Jabo, with changes to suit this project from Bruce Shan
 Jabo's DirectSound 1.6.2 - Jabo, with changes to suit this project from Bruce Shankle IV/me.
 No Audio Plugin - Project64 Legacy Team.
 Shankle's LINK's AziAudio [SEP2023] (1.0) - Azimer, aglab2, and Bruce Shankle IV/me.
-Jabo's DirectInput7 1.6.2 - Jabo & Gent, 1.6.2 updated app-synced build by Bruce Shankle IV/me.
+Jabo's DirectInput7 1.6.2 - Jabo, 1.6.2 updated app-synced build by Bruce Shankle IV/me.
 
 Shankle's N-Rage's DirectInput8 1.6.2 -
 
