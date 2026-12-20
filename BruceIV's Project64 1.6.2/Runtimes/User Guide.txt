@@ -311,19 +311,6 @@ exit, use Clear Cache Mod instead of Protect Memory / Enlarge Buffer to maintain
 VR4300i CPU Recompilation Settings
 * These are forced off if Recompile VR4300i CPU is off (interpretation traverses a different code path)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Clear Cache Mod: By default, off
-* Forced off if Protect Memory / Enlarge Buffer is directly set to on (traverses a different code path)
-* On by default for Ocarina of Time ROMs (THE LEGEND OF ZELDA internal name/in app window post-ROM open)
-A hack for the ClearRecompilerCache function in Recompiler Ops.c to avoid a sudden death scenario in all
-Ocarina of Time ROMs dumped from N64 cartridges, but has been upgraded to a toggle as of release 1.03
-for version 26 to futureproof for Ocarina of Time ROMhacks which may be released with a tweaked internal
-name. This way if a user downloads the ROMhack outside of the Project64 1.6.2 ROMhacks archive, it still
-receives this needed setting. Having it as a toggle means it can be disabled for ROMhacks that share the
-internal name THE LEGEND OF ZELDA in case they don't enjoy/have any issues with this setting enabled, as
-this option can worsen support for some games (try Indiana Jones with Register Caching OFF for example).
-Having this option enabled for OoT means any ROMhack which shares CRC but not internal name will receive
-the setting as it would need to from most likely sharing the same behavior.
-
 Translation Lookaside Buffer: By default, on, but can be force disabled from the advanced tab
 * Forced off if force disabled from the advanced tab
 This Translation Lookaside Buffer is either required for a game or not. If the game does not require it,
@@ -341,14 +328,12 @@ satisfying gaming experience, but this remains a game specific setting since som
 without lag. To know when you can get by with this requires in-game testing. Disabling lag can reduce
 performance and increase boot times, so this setting should be used carefully and with caution!
 
-Protect Memory / Enlarge Buffer: By default, on but changeable from the advanced tab
-This is a self-modifying code emulation setting and the “Larger Compile Buffer” option added in v1.4 put
-into one unified setting since they work best together. This should be kept off as much as you possibly
-can since enabling it can introduce stutter and performance problems, but sometimes it's needed. You'll
-need to test on a game specific basis to see when you do and don't need this enabled. But if you desire
-stability, I suggest checking this as ON by default from the advanced tab. This option also causes some
-sudden crashes when enabled with Icepir8's LLE selected as the video plugin so I advise against having
-this setting ON by default while using Icepir8's LLE as your default video plugin!
+Modify Memory: By default, Protect but changeable from the advanced tab
+This is a self-modifying code emulation setting and is too complicated to explain everything properly.
+The jist is, Protect is the stablest option, but has slowdown issues and can cause crashes with IceLLE
+for specific games. None is usually the most optimal but if a game fails with None then Protect should
+be used, if Protect has an issue with the game or with Ice LLE then Change should be used, if the game
+still fails with Change at some point then you should use Protect or disable VR4300i Recompilation.
 
 Register Caching: By default, on but changeable from the advanced tab
 Usually boosts performance without causing some negative side effects. But those side effects do include

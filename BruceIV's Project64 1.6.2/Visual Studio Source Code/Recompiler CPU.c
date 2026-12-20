@@ -33,9 +33,9 @@
 #define SectionCPC4 Section->CompilePC-=4;
 #define LoopCD Call_Direct(InPermLoop);
 DWORD TLBLoadAddress,TargetIndex;
-TARGET_INFO*TargetInfo=0;
+TARGET_INFO *TargetInfo=0;
 BLOCK_INFO BlockInfo;
-ORIGINAL_MEMMARKER*OrigMem=0;
+ORIGINAL_MEMMARKER *OrigMem=0;
 void OpcodeMapRecompiler (BLOCK_SECTION*Section) {
 	switch (Opcode.op) {
 	case R4300i_SPECIAL:
@@ -94,8 +94,8 @@ void OpcodeMapRecompiler (BLOCK_SECTION*Section) {
 		case R4300i_SPECIAL_DSRL32: Compile_R4300i_SPECIAL_DSRL32(Section); break;
 		case R4300i_SPECIAL_DSRA32: Compile_R4300i_SPECIAL_DSRA32(Section); break;
 		default:
-			if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-case R4300i_SPECIAL:-switch (Opcode.funct)-default:-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Recompile VR4300i CPU=OFF”?");
-			else HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-case R4300i_SPECIAL:-switch (Opcode.funct)-default:-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON-else\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Protect Memory / Enlarge Buffer=ON”?");
+			if (ModifyMemory==MOD_MEMORY_PROTECT) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-case R4300i_SPECIAL:-switch (Opcode.funct)-default:-ModifyMemory==MOD_MEMORY_PROTECT\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Recompile VR4300i CPU=OFF”?");
+			else HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-case R4300i_SPECIAL:-switch (Opcode.funct)-default:-ModifyMemory==MOD_MEMORY_PROTECT-else\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Modify Memory=Protect”?");
 	}
 	break;
 	case R4300i_REGIMM:
@@ -347,7 +347,7 @@ void OpcodeMapRecompiler (BLOCK_SECTION*Section) {
 	case R4300i_SDL: Compile_R4300i_SDL(Section); break;
 	case R4300i_SDR: Compile_R4300i_SDR(Section); break;
 	case R4300i_SWR: Compile_R4300i_SWR(Section); break;
-	case R4300i_CACHE: if (ProtectMemoryEnlargeBuffer!=PROTECT_MEMORY_ENLARGE_BUFFER_ON) Compile_R4300i_CACHE(Section); break; // This is the only Opcode not mapped between Recompiler and Interpreter!
+	case R4300i_CACHE: if (ModifyMemory!=MOD_MEMORY_PROTECT) Compile_R4300i_CACHE(Section); break; // This is the only Opcode in Recompiler unmapped in Interpreter!
 	case R4300i_LL: Compile_R4300i_LL(Section); break;
 	case R4300i_LWC1: Compile_R4300i_LWC1(Section); break;
 	case R4300i_LDC1: Compile_R4300i_LDC1(Section); break;
@@ -366,9 +366,8 @@ void OpcodeMapRecompiler (BLOCK_SECTION*Section) {
 	case R4300i_SD: Compile_R4300i_SD(Section); break;
 	break;
 	default:
-		if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON\n\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Recompile VR4300i CPU=OFF”?");
-		else if (CCMod) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON-else-CCMod\n\nThe emulator has crashed on a reserved Opcode at this location.\n\nNeeds “Protect Memory / Enlarge Buffer=ON”?");
-		else HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON-else-CCMod-else\n\nThe emulator has crashed on a reserved Opcode at this location.\n\nNeeds “Clear Cache Mod=ON”?");
+		if (ModifyMemory==MOD_MEMORY_PROTECT) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ModifyMemory==MOD_MEMORY_PROTECT\n\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Recompile VR4300i CPU=OFF”?");
+		else HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ModifyMemory==MOD_MEMORY_PROTECT-else\n\nThe emulator has crashed on a reserved Opcode at this location.\n\nNeeds “Modify Memory=Protect”?");
 	}
 }
 void InitializeInitialCompilerVariable () {
@@ -944,13 +943,14 @@ BOOL GenerateX86Code (BLOCK_SECTION*Section,DWORD Test) {
 			if (!Lag&&CountPerOp==1) BlockCycleCount=1;
 			if (!r4300i_LW_VAddr_Boot(Section->CompilePC,&Opcode.Hex)) {
 				if (UseTLB) {
-					if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) HandleEmulationCrash("GenerateX86Code-!r4300i_LW_VAddr(Section->CompilePC,&Opcode.Hex)-UseTLB-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON\n\nNeeds “Recompile VR4300i CPU=OFF”?");
-					else HandleEmulationCrash("GenerateX86Code-!r4300i_LW_VAddr(Section->CompilePC,&Opcode.Hex)-UseTLB-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON-else\n\nNeeds “Protect Memory / Enlarge Buffer=ON”?");
+					if (ModifyMemory==MOD_MEMORY_PROTECT) HandleEmulationCrash("GenerateX86Code-!r4300i_LW_VAddr(Section->CompilePC,&Opcode.Hex)-UseTLB-ModifyMemory==MOD_MEMORY_PROTECT\n\nNeeds “Recompile VR4300i CPU=OFF”?");
+					else HandleEmulationCrash("GenerateX86Code-!r4300i_LW_VAddr(Section->CompilePC,&Opcode.Hex)-UseTLB-ModifyMemory==MOD_MEMORY_PROTECT-else\n\nNeeds “Modify Memory=Protect”?");
 				} else HandleEmulationCrash("GenerateX86Code-!r4300i_LW_VAddr(Section->CompilePC,&Opcode.Hex)-UseTLB-else\n\nNeeds TLB enabled?");
 			}
 		} __except(r4300i_CPU_MemoryFilter(GetExceptionCode(),GetExceptionInformation())) {
 			HandleEmulationCrash("GenerateX86Code-r4300i_CPU_MemoryFilter(GetExceptionCode(),GetExceptionInformation()");
 		}
+		if (ModifyMemory==MOD_MEMORY_CHANGE&&(Opcode.Hex>>16)==0x7C7C) Opcode.Hex=OrigMem[(Opcode.Hex&0xFFFF)].OriginalValue;
 		BlockCycleCount+=CountPerOp;
 		BlockRandomModifier+=1;
 		for (count=1;count<10;count++) x86Protected(count)=FALSE;
@@ -1095,12 +1095,9 @@ void CompileSystemCheck (DWORD TimerModifier,DWORD TargetPC,REG_INFO RegSet) {
 void CompileExit (DWORD TargetPC,REG_INFO ExitRegSet,int reason,int CompileNow,void (*x86Jmp)(DWORD Value)) {
 	BLOCK_SECTION Section;
 	if (!CompileNow) {
-		if (BlockInfo.ExitCount==0) {
-			BlockInfo.ExitInfo=malloc(sizeof(void*));
-		} else {
-			BlockInfo.ExitInfo=realloc(BlockInfo.ExitInfo,(BlockInfo.ExitCount+1)*sizeof(void*));
-		}
-		if (x86Jmp==0) HandleEmulationCrash("CompileExit-x86Jmp==0");
+		if (BlockInfo.ExitCount==0) BlockInfo.ExitInfo=malloc(sizeof(void*));
+		else BlockInfo.ExitInfo=realloc(BlockInfo.ExitInfo,(BlockInfo.ExitCount+1)*sizeof(void*));
+		if (x86Jmp==0) HandleEmulationCrash("CompileExit-!CompileNow-x86Jmp==0");
 		x86Jmp(0);
 		BlockInfo.ExitInfo[BlockInfo.ExitCount]=malloc(sizeof(EXIT_INFO));
 		BlockInfo.ExitInfo[BlockInfo.ExitCount]->TargetPC=TargetPC;
@@ -1118,14 +1115,42 @@ void CompileExit (DWORD TargetPC,REG_INFO ExitRegSet,int reason,int CompileNow,v
 		AddConstToVariable(ExitRegSet.CycleCount,&CP0[9]);
 		SubConstFromVariable(ExitRegSet.CycleCount,&Timers.Timer);
 	}
-	if (ExitRegSet.RandomModifier!=0) {SubConstFromVariable(ExitRegSet.RandomModifier,&CP0[1]);}
+	if (ExitRegSet.RandomModifier!=0) SubConstFromVariable(ExitRegSet.RandomModifier,&CP0[1]);
 	WriteBackRegisters(&Section);
 	switch (reason) {
 	case Normal: case Normal_NoSysCheck:
 		Section.RegWorking.RandomModifier=0;
 		Section.RegWorking.CycleCount=0;
-		if (reason==Normal) {CompileSystemCheck(0,(DWORD)-1,Section.RegWorking);}
-		if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) {// Performance
+		if (reason==Normal) CompileSystemCheck(0,(DWORD)-1,Section.RegWorking);
+		if (ModifyMemory==MOD_MEMORY_CHANGE) {
+			BYTE*Jump,*Jump2;
+			if (TargetPC>=0x80000000&&TargetPC<0xC0000000) {
+				DWORD pAddr=TargetPC&0x1FFFFFFF;	
+				MoveVariableToX86reg((BYTE*)N64MEM+pAddr,x86_EAX);
+				Jump2=0;
+			} else {				
+				MoveConstToX86reg((TargetPC>>12),x86_ECX);
+				MoveConstToX86reg(TargetPC,x86_EBX);
+				MoveVariableDispToX86Reg(TLB_ReadMap,x86_ECX,x86_ECX,4);
+				TestX86RegToX86Reg(x86_ECX,x86_ECX);
+				JeLabel8(0);
+				Jump2=RecompPos-1;
+				MoveX86regPointerToX86reg(x86_ECX,x86_EBX,x86_EAX);
+			}
+			MoveX86RegToX86Reg(x86_EAX,x86_ECX);
+			AndConstToX86Reg(x86_ECX,0xFFFF0000);
+			CompConstToX86reg(x86_ECX,0x7C7C0000);
+			JneLabel8(0);
+			Jump=RecompPos-1;
+			AndConstToX86Reg(x86_EAX,0xFFFF);
+			ShiftLeftSignImmed(x86_EAX,4);
+			AddConstToX86Reg(x86_EAX,0xC);
+			MoveVariableDispToX86Reg(OrigMem,x86_ECX,x86_EAX,1);
+			JmpDirectReg(x86_ECX);
+			*((BYTE*)(Jump))=(BYTE)(RecompPos-Jump-1);
+			if (Jump2!=0) *((BYTE*)(Jump2))=(BYTE)(RecompPos-Jump2-1);
+		}
+		if (ModifyMemory==MOD_MEMORY_PROTECT) { // Performance
 			BYTE*Jump,*Jump2;
 			if (TargetPC>=0x80000000&&TargetPC<0x90000000) {
 				DWORD pAddr=TargetPC&0x1FFFFFFF;
@@ -1203,6 +1228,7 @@ void _fastcall FillSectionInfo(BLOCK_SECTION*Section) {
 	SetNormal
 	do {
 		if (!r4300i_LW_VAddr(Section->CompilePC,&Command.Hex)) HandleEmulationCrash("FillSectionInfo-!r4300i_LW_VAddr(Section->CompilePC,&Command.Hex)");
+		if (ModifyMemory==MOD_MEMORY_CHANGE&&(Command.Hex>>16)==0x7C7C) Command.Hex=OrigMem[(Command.Hex&0xFFFF)].OriginalValue;
 		switch (Command.op) {
 		case R4300i_SPECIAL:
 			switch (Command.funct) {
@@ -2304,21 +2330,57 @@ void GenerateSectionLinkage (BLOCK_SECTION*Section) {
 		}
 	}
 }
+BYTE *CompileDelaySlot(void) {
+	DWORD StartAddress=PROGRAM_COUNTER;
+	BLOCK_SECTION*Section,DelaySection;
+	BYTE*Block=RecompPos;
+	int count,x86Reg;
+	Section=&DelaySection;
+	if (!r4300i_LW_VAddr(StartAddress,&Opcode.Hex)) HandleEmulationCrash("CompileDelaySlot-!r4300i_LW_VAddr(StartAddress,&Opcode.Hex)");
+	TranslateVaddr(&StartAddress);
+	MarkCodeBlock(StartAddress);
+	InitializeSection (Section,0,PROGRAM_COUNTER,0);
+	InitializeRegSet(&Section->RegStart);
+	memcpy(&Section->RegWorking,&Section->RegStart,sizeof(REG_INFO));
+	BlockCycleCount+=CountPerOp;
+	BlockRandomModifier+=1;
+	OpcodeMapRecompiler(Section);
+	for (count=1;count<10;count++) {x86Protected(count)=FALSE;}
+	WriteBackRegisters(Section);
+	if (BlockCycleCount!=0) {
+		AddConstToVariable(BlockCycleCount,&CP0[9]);
+		SubConstFromVariable(BlockCycleCount,&Timers.Timer);
+	}
+	if (BlockRandomModifier!=0) SubConstFromVariable(BlockRandomModifier,&CP0[1]);
+	x86Reg=Map_TempReg(Section,x86_Any,-1,FALSE);
+	MoveVariableToX86reg(&JumpToLocation,x86Reg);
+	MoveX86regToVariable(x86Reg,&PROGRAM_COUNTER);
+	MoveConstToVariable(NORMAL,&NextInstruction);
+	Ret();
+	return Block;
+}
 void StartRecompilerCPU (void) {
 	DWORD Addr;
-	BYTE*Block;
+	BYTE *Block;
 	CoInitialize(0);
-	if (TargetInfo==0&&ProtectMemoryEnlargeBuffer!=PROTECT_MEMORY_ENLARGE_BUFFER_ON) {
-		TargetInfo=VirtualAlloc(0,MaxCodeBlocks*sizeof(TARGET_INFO),MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+	if (ModifyMemory==MOD_MEMORY_NONE) {
 		if (TargetInfo==0) {
-			DisplayError(GS(MSG_MEM_ALLOC_ERROR));
-			HandleEmulationCrash("StartRecompilerCPU-TargetInfo==0&&ProtectMemoryEnlargeBuffer!=PROTECT_MEMORY_ENLARGE_BUFFER_ON-TargetInfo==NUL");
+			TargetInfo=VirtualAlloc(0,MaxCodeBlocks*sizeof(TARGET_INFO),MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+			if (TargetInfo==0) HandleEmulationCrash("StartRecompilerCPU-ModifyMemory==MOD_MEMORY_NONE-TargetInfo==0-TargetInfo==0");
 		}
 		TargetIndex=0;
 	}
-	if (OrigMem!=0) {
-		VirtualFree(OrigMem,0,MEM_RELEASE);
-		OrigMem=0;
+	if (ModifyMemory==MOD_MEMORY_CHANGE) {
+		if (OrigMem==0) { 
+			OrigMem=VirtualAlloc(0,MaxOrigMem*sizeof(ORIGINAL_MEMMARKER),MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);
+			if (OrigMem==0) HandleEmulationCrash("StartRecompilerCPU-ModifyMemory==MOD_MEMORY_CHANGE-OrigMem==0-TargetInfo==0");
+		}
+		TargetIndex=0;
+	} else {
+		if (OrigMem!=0) {
+			VirtualFree(OrigMem,0,MEM_RELEASE);
+			OrigMem=0;
+		}
 	}
 	if (GfxRomOpen!=0&&!(strcmp(GfxDLL,"Jabo_Direct3D8.dll")==0&&inFullScreen)) GfxRomOpen();
 	if (ContRomOpen!=0&&!GLideN64NeedsToBeSetupFirst) ContRomOpen();
@@ -2326,6 +2388,96 @@ void StartRecompilerCPU (void) {
 	memset(&N64_Blocks,0,sizeof(N64_Blocks));
 	SetNormal
 	__try {
+		if (ModifyMemory==MOD_MEMORY_CHANGE) {
+			DWORD Value;
+			for (;;) {
+				Addr=PROGRAM_COUNTER;
+				if (UseTLB) {
+					if (!TranslateVaddr(&Addr)) {
+						DoTLBMiss(NextInstruction==DELAY_SLOT,PROGRAM_COUNTER);
+						NextInstruction=NORMAL;
+						Addr=PROGRAM_COUNTER;
+						if (!TranslateVaddr(&Addr)) HandleEmulationCrash("StartRecompilerCPU-ModifyMemory==MOD_MEMORY_CHANGE-UseTLB-!TranslateVaddr(&Addr)-!TranslateVaddr(&Addr)");
+					}
+				} else Addr&=0x1FFFFFFF;
+				if (NextInstruction==DELAY_SLOT) {
+					__try {
+						Value=(DWORD)(*(DelaySlotTable+(Addr>>12)));
+					} __except(EXCEPTION_EXECUTE_HANDLER) {
+						HandleEmulationCrash("StartRecompilerCPU-ModifyMemory==MOD_MEMORY_CHANGE-NextInstruction==DELAY_SLOT-__except(EXCEPTION_EXECUTE_HANDLER)");
+					}
+					if ((Value>>16)==0x7C7C) {
+						DWORD Index=(Value&0xFFFF);
+						Block=OrigMem[Index].CompiledLocation;
+						if (OrigMem[Index].PAddr!=Addr) Block=0;
+						if (OrigMem[Index].VAddr!=PROGRAM_COUNTER) Block=0;
+						if (Index>=TargetIndex) Block=0;
+					} else Block=0;
+					if (Block==0) {
+						DWORD MemValue;
+						Block=CompileDelaySlot();
+						Value=0x7C7C0000;
+						Value+=(WORD)(TargetIndex);
+						MemValue=*(DWORD*)(N64MEM+Addr);
+						if ((MemValue>>16)==0x7C7C) MemValue=OrigMem[(MemValue&0xFFFF)].OriginalValue;
+						OrigMem[(WORD)(TargetIndex)].OriginalValue=MemValue;
+						OrigMem[(WORD)(TargetIndex)].CompiledLocation=Block;
+						OrigMem[(WORD)(TargetIndex)].PAddr=Addr;
+						OrigMem[(WORD)(TargetIndex)].VAddr=PROGRAM_COUNTER;
+						TargetIndex+=1;
+						*(DelaySlotTable+(Addr>>12))=(void*)Value;
+						SetNormal
+					}
+					_asm {
+						pushad
+						call Block
+						popad
+					}
+					continue;
+				}
+				__try {
+					Value=*(DWORD*)(N64MEM+Addr);
+					if ((Value>>16)==0x7C7C) {
+						DWORD Index=(Value&0xFFFF);
+						Block=OrigMem[Index].CompiledLocation;						
+						if (OrigMem[Index].PAddr!=Addr) Block=0;
+						if (OrigMem[Index].VAddr!=PROGRAM_COUNTER) Block=0;
+						if (Index>=TargetIndex) Block=0;
+					} else Block=0;
+				} __except(EXCEPTION_EXECUTE_HANDLER) {
+					HandleEmulationCrash("StartRecompilerCPU");
+				}								
+				if (Block==0) {
+					DWORD MemValue;
+					__try {
+						Block=Compiler4300iBlock();
+					} __except(EXCEPTION_EXECUTE_HANDLER) {
+						ResetRecompCode();
+						Block=Compiler4300iBlock();
+					}
+					if (TargetIndex==MaxOrigMem) {
+						ResetRecompCode();
+						continue;
+					}
+					Value=0x7C7C0000;
+					Value+=(WORD)(TargetIndex);
+					MemValue=*(DWORD *)(N64MEM+Addr);
+					if ((MemValue>>16)==0x7C7C) MemValue=OrigMem[(MemValue & 0xFFFF)].OriginalValue;
+					OrigMem[(WORD)(TargetIndex)].OriginalValue=MemValue;
+					OrigMem[(WORD)(TargetIndex)].CompiledLocation=Block;
+					OrigMem[(WORD)(TargetIndex)].PAddr=Addr;					
+					OrigMem[(WORD)(TargetIndex)].VAddr=PROGRAM_COUNTER;
+					TargetIndex+=1;
+					*(DWORD*)(N64MEM+Addr)=Value;					
+					SetNormal
+				}
+				_asm {
+					pushad
+					call Block
+					popad
+				}
+			}
+		}
 		for (;;) {
 			Addr=PROGRAM_COUNTER;
 			if (UseTLB) {
@@ -2335,42 +2487,16 @@ void StartRecompilerCPU (void) {
 					Addr=PROGRAM_COUNTER;
 					if (!TranslateVaddr(&Addr)) HandleEmulationCrash("StartRecompilerCPU-!TranslateVaddr(&Addr) x2");
 				}
-			} else {
-				Addr&=0x1FFFFFFF;
-			}
+			} else Addr&=0x1FFFFFFF;
 			if (NextInstruction==DELAY_SLOT) {
 				__try {
 					Block=*(DelaySlotTable+(Addr>>12));
 				} __except(EXCEPTION_EXECUTE_HANDLER) {HandleEmulationCrash("StartRecompilerCPU-EXCEPTION_EXECUTE_HANDLER");}
 				if (Block==0) {
-					DWORD StartAddress=PROGRAM_COUNTER,OldProtect;
-					BLOCK_SECTION*Section,DelaySection;
-					Block=RecompPos;
-					int count,x86Reg;
-					Section=&DelaySection;
-					if (!r4300i_LW_VAddr(StartAddress,&Opcode.Hex)) HandleEmulationCrash("StartRecompilerCPU-Block==0-!r4300i_LW_VAddr(StartAddress,&Opcode.Hex)");
-					TranslateVaddr(&StartAddress);
-					MarkCodeBlock(StartAddress);
-					InitializeSection (Section,0,PROGRAM_COUNTER,0);
-					InitializeRegSet(&Section->RegStart);
-					memcpy(&Section->RegWorking,&Section->RegStart,sizeof(REG_INFO));
-					BlockCycleCount+=CountPerOp;
-					BlockRandomModifier+=1;
-					OpcodeMapRecompiler(Section);
-					for (count=1;count<10;count++) {x86Protected(count)=FALSE;}
-					WriteBackRegisters(Section);
-					if (BlockCycleCount!=0) {
-						AddConstToVariable(BlockCycleCount,&CP0[9]);
-						SubConstFromVariable(BlockCycleCount,&Timers.Timer);
-					}
-					if (BlockRandomModifier!=0) SubConstFromVariable(BlockRandomModifier,&CP0[1]);
-					x86Reg=Map_TempReg(Section,x86_Any,-1,FALSE);
-					MoveVariableToX86reg(&JumpToLocation,x86Reg);
-					MoveX86regToVariable(x86Reg,&PROGRAM_COUNTER);
-					MoveConstToVariable(NORMAL,&NextInstruction);
-					Ret();
+					DWORD OldProtect;
+					Block=CompileDelaySlot();
 					*(DelaySlotTable+(Addr>>12))=Block;
-					if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) VirtualProtect(N64MEM+Addr,4,PAGE_READONLY,&OldProtect);
+					if (ModifyMemory==MOD_MEMORY_PROTECT) VirtualProtect(N64MEM+Addr,4,PAGE_READONLY,&OldProtect);
 					SetNormal
 				}
 				_asm {
@@ -2381,8 +2507,7 @@ void StartRecompilerCPU (void) {
 				continue;
 			}
 			__try {
-				if (Addr>0x10000000)
-				{
+				if (Addr>0x10000000) {
 					if (PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)) {
 						while (PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)) {
 							ExecuteInterpreterOpCode();
@@ -2390,20 +2515,20 @@ void StartRecompilerCPU (void) {
 						continue;
 					} else {
 						if (UseTLB) {
-							if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) HandleEmulationCrash("StartRecompilerCPU-Addr>0x10000000-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-UseTLB-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON\n\nNeeds “Recompile VR4300i CPU=OFF”?");
-							else HandleEmulationCrash("StartRecompilerCPU-Addr>0x10000000-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-UseTLB-ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON-else\n\nNeeds “Protect Memory / Enlarge Buffer=ON”?");
+							if (ModifyMemory==MOD_MEMORY_PROTECT) HandleEmulationCrash("StartRecompilerCPU-Addr>0x10000000-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-UseTLB-ModifyMemory==MOD_MEMORY_PROTECT\n\nNeeds “Recompile VR4300i CPU=OFF”?");
+							else HandleEmulationCrash("StartRecompilerCPU-Addr>0x10000000-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-UseTLB-ModifyMemory==MOD_MEMORY_PROTECT-else\n\nNeeds “Modify Memory=Protect”?");
 						} else HandleEmulationCrash("StartRecompilerCPU-Addr>0x10000000-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-UseTLB-else\n\nNeeds TLB enabled?");
 					}
 				}
 				Block=*(JumpTable+(Addr>>2));
-			} __except(EXCEPTION_EXECUTE_HANDLER) {
+			}
+			__except(EXCEPTION_EXECUTE_HANDLER) {
 				if (PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)) {
 					while (PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)) {
 						ExecuteInterpreterOpCode();
 					}
 					continue;
-				}
-				else {
+				} else {
 					if (JumperPak) {
 						if (RDRAMsize==0x400000) HandleEmulationCrash("StartRecompilerCPU-EXCEPTION_EXECUTE_HANDLER-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-JumperPak-RDRAMsize==0x400000\n\nNeeds “Jumper Pak=ON” removed?");
 						else HandleEmulationCrash("StartRecompilerCPU-EXCEPTION_EXECUTE_HANDLER-PROGRAM_COUNTER>=0xB0000000&&PROGRAM_COUNTER<(RomFileSize|0xB0000000)-else-JumperPak-RDRAMsize==0x400000-else\n\nWarning: crashed with Jumper Pak OFF memory from savestate");
@@ -2413,7 +2538,7 @@ void StartRecompilerCPU (void) {
 					}
 				}
 			}
-			if (ProtectMemoryEnlargeBuffer!=PROTECT_MEMORY_ENLARGE_BUFFER_ON&&Block!=0) {
+			if (ModifyMemory==MOD_MEMORY_NONE&&Block!=0) {
 				TARGET_INFO*Target=(TARGET_INFO*)Block;
 				if (*(QWORD*)(N64MEM+Addr)!=Target->OriginalMemory) {
 					DWORD Start=(Addr&~0xFFF)-0x10000,End=Start+0x20000,count;
@@ -2426,9 +2551,7 @@ void StartRecompilerCPU (void) {
 						}
 					}
 					Block=0;
-				} else {
-					Block=Target->CodeBlock;
-				}
+				} else Block=Target->CodeBlock;
 			}
 			if (Block==0) {
 				DWORD OldProtect;
@@ -2438,10 +2561,7 @@ void StartRecompilerCPU (void) {
 					ResetRecompCode();
 					Block=Compiler4300iBlock();
 				}
-				if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) {
-					*(JumpTable+(Addr>>2))=Block;
-					VirtualProtect(N64MEM+Addr,4,PAGE_READONLY,&OldProtect);
-				} else {
+				if (ModifyMemory==MOD_MEMORY_NONE) {
 					TargetInfo[TargetIndex].CodeBlock=Block;
 					TargetInfo[TargetIndex].OriginalMemory=*(QWORD*)(N64MEM+Addr);
 					*(JumpTable+(Addr>>2))=&TargetInfo[TargetIndex];
@@ -2450,6 +2570,10 @@ void StartRecompilerCPU (void) {
 						ResetRecompCode();
 						continue;
 					}
+				} else *(JumpTable+(Addr>>2))=Block;
+				if (ModifyMemory==MOD_MEMORY_PROTECT) {
+					*(JumpTable+(Addr>>2))=Block;
+					VirtualProtect(N64MEM+Addr,4,PAGE_READONLY,&OldProtect);
 				}
 				SetNormal
 			}

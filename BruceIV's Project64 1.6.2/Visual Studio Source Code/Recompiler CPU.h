@@ -166,7 +166,7 @@ void GenerateSectionLinkage (BLOCK_SECTION*Section);
 void InitializeInitialCompilerVariable ();
 extern DWORD TLBLoadAddress,TargetIndex;
 extern ORIGINAL_MEMMARKER*OrigMem;
-extern TARGET_INFO*TargetInfo;
+extern TARGET_INFO *TargetInfo;
 extern WORD FPU_RoundingMode;
 #define SetJump32(Loc,JumpLoc)*(DWORD*)(Loc)=(DWORD)(((DWORD)(JumpLoc))-(((DWORD)(Loc))+4));
 #define SetJump8(Loc,JumpLoc)*(BYTE*)(Loc)=(BYTE)(((BYTE)(JumpLoc))-(((BYTE)(Loc))+1));

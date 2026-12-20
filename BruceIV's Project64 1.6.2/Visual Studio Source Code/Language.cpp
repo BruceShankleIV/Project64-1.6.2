@@ -13,7 +13,7 @@ typedef struct {
 } LANG_STR;
 LANG_STR DefaultString[]={
     {LANGUAGE_AUTHOR,				"BruceIV"},
-    {LANGUAGE_VERSION,				"26 Rel 1.04"},
+    {LANGUAGE_VERSION,				"26 Rel 1.1"},
 	{AUTOHIDE_ON,					"Mouse cursor will now be hidden during recordings, screenshots, and fullscreen"},
 	{INI_CURRENT_LANG,				"Language Database (.txt)"},
 	{INI_AUTHOR,					"Author"},
@@ -151,7 +151,7 @@ LANG_STR DefaultString[]={
 	{ROM_SAVE_TYPE,				"Save Type:"},
 	{ROM_COUNTER_FACTOR,			"Counter Factor:"},
 	{ROM_JAI,						"Jabo AI"},
-	{ROM_USE_TLB,					"TLB"},
+	{ROM_USE_TLB,					"Translation Lookaside Buffer"},
 	{REG_CACHE,					"Register Caching:"},
 	{ROM_DELAY_SI,					"Delay SI"},
 	{CF1_CF0,						"Lag"},
@@ -166,12 +166,12 @@ LANG_STR DefaultString[]={
 	{AllocateCompile_SD_MENUDES,	"Attempts to allocate or compile 254MB of space for virtual SD card emulation"},
 	{EXTRA_PROJECT64,				"Project64 is already running.\n\nWould you like to force-kill the current Project64 before starting another one? Force-killing prevents save data issues but this may disrupt plugin behavior"},
 	{PLUGINS_INITIALIZING,			"Plugins initializing"},
-	{SMCM_PROTECTED,				"Protect Memory / Enlarge Buffer:"},
+	{MOD_MEMORY,				"Modify Memory:"},
 	{FORCE_RSP_RECOMPILER,			"Recompile RSP"},
 	{USUALLYONTOP_OFF,				"Usually on Top off"},
 	{MSG_PLS_START,				"You must start emulation to configure this plugin"},
 	{SPEEDCAP_OFF,					"2x Speed Cap revoked from Limit FPS off"},
-	{FORCE_DISABLE_TLB,			"Always Disable TLB"},
+	{FORCE_DISABLE_TLB,			"Always Disable Translation Lookaside Buffer"},
 	{PLUGINS_INITIALIZED,			"Plugins initialized"},
 	{SAVE_4K_EEPROM,				"4kbit EEPROM"},
 	{SAVE_16K_EEPROM,				"16kbit EEPROM"},
@@ -187,7 +187,7 @@ LANG_STR DefaultString[]={
 	{STATUSBAR_OFF,				"Status bar won't get created on next app opening"},
 	{CREATE_STATUS_BAR,			"Create Status Bar"},
 	{OPTION_AUTO_BROWSER,		"Auto Refresh ROM Browser"},
-	{CC_MOD,			"Clear Cache Mod"},
+	{MOD_MEMORY_NONE_TEXT,				"None"},
 	{FORCE_DISABLE_RECOMPILER,	"Always Interpret VR4300i CPU"},
 	{ROM_ALIGN_DMA,				"Align DMA"},
 	{MSG_CPU_PAUSED,				"CPU paused"},
@@ -237,6 +237,8 @@ LANG_STR DefaultString[]={
 	{VIDEOTOSCREEN_OFF,			"Screenshots will now be captured with BMP instead of video plugin"},
 	{RGBREC_ON,					"Recordings will now be encoded using RGB (lossless) color space"},
 	{RGBREC_OFF,					"Videos will now be encoded using YUV (lossy) color space"},
+	{MOD_MEMORY_PROTECT_TEXT,				"Protect"},
+	{MOD_MEMORY_CHANGE_TEXT,				"Change"},
 };
 class CLanguage  {
 	void FindLangName  (int Index);

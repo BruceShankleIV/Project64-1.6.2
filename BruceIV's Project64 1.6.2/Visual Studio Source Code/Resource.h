@@ -145,9 +145,9 @@
 #define IDC_ALIGN_DMA                  144
 #define IDC_SyncGametoAudio            145
 #define IDC_JUMPER_PAK                 146
-#define IDC_PROTECT_MEMORY_ENLARGE_BUFFER 147
+#define IDC_MOD_MEMORY				   147
 #define IDC_RECOMPILER_SETTINGS        148
-#define IDC_PROTECT_MEMORY_ENLARGE_BUFFER_TEXT 149
+#define IDC_MOD_MEMORY_TEXT			   149
 #define ID_FILE_OPEN_ROM               150
 #define ID_FILE_ROM_INFO               151
 #define ID_FILE_EXIT                   152
@@ -225,5 +225,4 @@
 #define IDC_ForceAuto16kbit            224
 #define IDC_REGCACHE_TEXT              225
 #define IDC_SKIP_BREAKPOINTS		   226
-#define IDC_CC_MOD					   227
-#define IDC_ForceDisableCpuRecompiler  228
+#define IDC_ForceDisableCpuRecompiler  227

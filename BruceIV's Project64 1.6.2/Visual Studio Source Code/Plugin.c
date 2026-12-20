@@ -253,9 +253,9 @@ void HandlePluginsAndEmulationStartup () {
 	ShowWindow(hMainWindow,SW_RESTORE);
 	if (CPURunning) {
 		ReadRomSettings();
-		if (RomProtectMemoryEnlargeBuffer==0) ProtectMemoryEnlargeBuffer=SystemProtectMemoryEnlargeBuffer;
-		else ProtectMemoryEnlargeBuffer=RomProtectMemoryEnlargeBuffer;
-		if (ProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) {
+		if (RomModifyMemory==0) ModifyMemory=SystemModifyMemory;
+		else ModifyMemory=RomModifyMemory;
+		if (ModifyMemory==MOD_MEMORY_PROTECT) {
 			if (VirtualAlloc(RecompCode,0x03200000,MEM_COMMIT,PAGE_EXECUTE_READWRITE)==0) { // Performance
 				DisplayError(GS(MSG_MEM_ALLOC_ERROR));
 				OpenRomBrowser();
@@ -317,7 +317,6 @@ void HandlePluginsAndEmulationStartup () {
 		DelaySI=RomDelaySI;
 		SkipBps=RomSkipBps;
 		CpuRecompiler=RomCpuRecompiler;
-		CCMod=RomCCMod;
 		UseTLB=RomUseTLB;
 		Lag=RomLag;
 		if (RomUseCache==0) UseCache=SystemUseCache;

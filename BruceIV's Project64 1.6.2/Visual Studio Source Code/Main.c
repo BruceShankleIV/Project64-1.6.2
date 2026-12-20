@@ -42,7 +42,7 @@
 #include "SummerCart.h"
 LARGE_INTEGER Frequency,Frames[9],LastFrame;
 BOOL AutoSleep,AutoHide,CreateStatusBar,RecordRGB,Recursion,LimitFPS,SpeedCap,AutoFullScreen,SystemCF,UsuallyonTop,VideoToScreen,BasicMode,AutoRefreshRomBrowser,DelayHandlePluginsAndEmulationStartup=FALSE,FirstBoot=FALSE,UserCancelPluginInit=FALSE,RefreshRomBrowserOnShutdown=TRUE,FixFEDMAtoNonFEDMA,FixFDCPURtoNonFDCPUR,FixFDTLBtoNonFDTLB;
-DWORD CurrentFrame,SystemUseCache,SystemProtectMemoryEnlargeBuffer,RomsToRemember,RomDirsToRemember;
+DWORD CurrentFrame,SystemUseCache,SystemModifyMemory,RomsToRemember,RomDirsToRemember;
 HWND hMainWindow,hHiddenWindow,hStatusWnd,hRomList=0;
 int cropHeight=0;
 char CurrentSave[256];
@@ -349,7 +349,7 @@ void LoadSettings () {
 	long lResult;
 	// APP NON-PLUGIN DEFAULTS
 	SystemUseCache=REG_CACHE_ON;
-	SystemProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_ON;
+	SystemModifyMemory=MOD_MEMORY_PROTECT;
 	SystemCF=2;
 	AutoSleep=FALSE;
 	ForceDisableTLB=FALSE;
@@ -395,7 +395,7 @@ void LoadSettings () {
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {AutoSleep=FALSE;}
 		lResult=RegQueryValueEx(hKeyResults,"Enter Fullscreen Mode Upon ROM Opening",0,&Type,(BYTE*)(&AutoFullScreen),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {AutoFullScreen=FALSE;}
-		lResult=RegQueryValueEx(hKeyResults,"Always Disable TLB",0,&Type,(BYTE*)(&ForceDisableTLB),&Bytes);
+		lResult=RegQueryValueEx(hKeyResults,"Always Disable Translation Lookaside Buffer",0,&Type,(BYTE*)(&ForceDisableTLB),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {ForceDisableTLB=FALSE;}
 		lResult=RegQueryValueEx(hKeyResults,"Always Interpret VR4300i CPU",0,&Type,(BYTE*)(&ForceDisableCpuRecompiler),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {ForceDisableCpuRecompiler=FALSE;}
@@ -405,8 +405,8 @@ void LoadSettings () {
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SkipAudioClear=FALSE;}
 		lResult=RegQueryValueEx(hKeyResults,"Always Autodetect With 16kbit",0,&Type,(BYTE*)(&ForceAuto16kbit),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {ForceAuto16kbit=FALSE;}
-		lResult=RegQueryValueEx(hKeyResults,"Protect Memory / Enlarge Buffer",0,&Type,(LPBYTE)(&SystemProtectMemoryEnlargeBuffer),&Bytes);
-		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SystemProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_ON;}
+		lResult=RegQueryValueEx(hKeyResults,"Modify Memory",0,&Type,(LPBYTE)(&SystemModifyMemory),&Bytes);
+		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SystemModifyMemory=MOD_MEMORY_PROTECT;}
 		lResult=RegQueryValueEx(hKeyResults,"Register Caching",0,&Type,(LPBYTE)(&SystemUseCache),&Bytes);
 		if (Type!=REG_DWORD||lResult!=ERROR_SUCCESS) {SystemUseCache=REG_CACHE_ON;}
 		lResult=RegQueryValueEx(hKeyResults,"Counter Factor",0,&Type,(LPBYTE)(&SystemCF),&Bytes);
@@ -1736,7 +1736,7 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInstance,LPSTR lpszArgs,in
 #elif MODERN_PLUGINS
 #define PLUGINS "Modern Plugins - Project64_Modern.exe uses GLideN64 Video, Azi Audio, and N-Rage's Input as default plugins for modern PC's and modern ROMhacks. Switching to Jabo's D3D8 is necessary for most legacy ROMhacks."
 #endif
-		sprintf(IntroMessage,"Project64 1.6.2 is a personal update of Project64 1.6.1 made to enjoy retail and ROMhack games with most PC's.\n\n\n%s\n\n\nSee User Guide for my contact info and helpful information, especially regarding personal and legal usage, plugin details, running ROMhacks, using the ROM Browser and Notes systems, and Advanced Settings. Please be patient if expecting an answer from contacting me as I am busy working sometimes. Credits are found towards the very bottom of Visual Studio Source Code/Main.h (view from Visual Studio with the .vcxproj file or open with a notepad app) and the User Guide.\n\n\n- Edwin Bruce Shankle IV\n\nP.S. I'll be taking time to focus on other N64 projects and my personal well being before managing production of version 27! If you want an updated version of my build, you'll have to do it yourself by modifying the included visual studio source code. I suggest building this project using the v120_xp toolset from installing Visual Studio Community 2013 until I'm around to develop and release another update of my project again. Sorry for this inconvenience and good luck with your usage of this application playing retail and ROMhacked retail games",PLUGINS);
+		sprintf(IntroMessage,"Project64 1.6.2 is a personal update of Project64 1.6.1 made to enjoy retail and ROMhack games with most PC's.\n\n\n%s\n\n\nSee User Guide for my contact info and helpful information, especially regarding personal and legal usage, plugin details, running ROMhacks, using the ROM Browser and Notes systems, and Advanced Settings. Please be patient if expecting an answer from contacting me as I am busy working sometimes. Credits are found towards the very bottom of Visual Studio Source Code/Main.h (view from Visual Studio with the .vcxproj file or open with a notepad app) and the User Guide.\n\n\n- Edwin Bruce Shankle IV\n\n\n\nNOTE: THIS IS A WIP BUILD FOR TESTING CHANGE MEMORY STABILITY IN MAJORA'S MASK AND ROMHACKS THAT APPLY FOR IT! NOT READY TO RELEASE YET!",PLUGINS);
 		MessageBox(0,IntroMessage,AppName,MB_OK|MB_ICONINFORMATION|MB_SETFOREGROUND);
 	}
 	ShowWindow(hMainWindow,SW_SHOW);

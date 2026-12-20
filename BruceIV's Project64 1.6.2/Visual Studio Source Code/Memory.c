@@ -1703,6 +1703,14 @@ void ResetMemoryStack (BLOCK_SECTION*Section) {
 void ResetRecompCode () {
 	DWORD count,OldProtect;
 	RecompPos=RecompCode;
+	if (ModifyMemory==MOD_MEMORY_CHANGE) {
+		DWORD PAddr,Value;
+		for (count=0;count<TargetIndex;count++) {
+			PAddr=OrigMem[(WORD)(count)].PAddr;
+			Value=*(DWORD*)(N64MEM+PAddr);
+			if (((Value>>16)==0x7C7C)&&((Value&0xFFFF)==count)) *(DWORD*)(N64MEM+PAddr)=OrigMem[(WORD)(count)].OriginalValue;
+		}
+	}
 	TargetIndex=0;
 	//Jump Table
 	for (count=0;count<(RDRAMsize>>12);count++) {

@@ -134,7 +134,7 @@ BOOL CALLBACK DefaultOptionsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPara
 		SetDlgItemText(hDlg,IDC_CORE_DEFAULTS,GS(DEFAULT_TEXT));
 		SetDlgItemText(hDlg,IDC_TEXT5,GS(ROM_COUNTER_FACTOR));
 		SetDlgItemText(hDlg,IDC_TEXT6,GS(REG_CACHE));
-		SetDlgItemText(hDlg,IDC_TEXT7,GS(SMCM_PROTECTED));
+		SetDlgItemText(hDlg,IDC_TEXT7,GS(MOD_MEMORY));
 		SetFlagControl(hDlg,&ForceDisableTLB,IDC_ForceDisableTLB,FORCE_DISABLE_TLB);
 		SetFlagControl(hDlg,&ForceDisableCpuRecompiler,IDC_ForceDisableCpuRecompiler,FORCE_DISABLE_RECOMPILER);
 		SetFlagControl(hDlg,&ForceEnableDMA,IDC_ForceEnableDMA,FORCE_ENABLE_DMA);
@@ -142,8 +142,9 @@ BOOL CALLBACK DefaultOptionsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPara
 		SetFlagControl(hDlg,&ForceAuto16kbit,IDC_ForceAuto16kbit,FORCE_AUTO4kbit);
 		AddDropDownItem(hDlg,IDC_REGCACHE,ON,REG_CACHE_ON,&SystemUseCache);
 		AddDropDownItem(hDlg,IDC_REGCACHE,OFF,REG_CACHE_OFF,&SystemUseCache);
-		AddDropDownItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER,ON,PROTECT_MEMORY_ENLARGE_BUFFER_ON,&SystemProtectMemoryEnlargeBuffer);
-		AddDropDownItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER,OFF,PROTECT_MEMORY_ENLARGE_BUFFER_OFF,&SystemProtectMemoryEnlargeBuffer);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,MOD_MEMORY_PROTECT_TEXT,MOD_MEMORY_PROTECT,&SystemModifyMemory);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,MOD_MEMORY_CHANGE_TEXT,MOD_MEMORY_CHANGE,&SystemModifyMemory);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,MOD_MEMORY_NONE_TEXT,MOD_MEMORY_NONE,&SystemModifyMemory);
 		AddDropDownItem(hDlg,IDC_CF,NUMBER_1,1,&SystemCF);
 		AddDropDownItem(hDlg,IDC_CF,NUMBER_2,2,&SystemCF);
 		AddDropDownItem(hDlg,IDC_CF,NUMBER_3,3,&SystemCF);
@@ -158,7 +159,7 @@ BOOL CALLBACK DefaultOptionsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPara
 			lResult=RegCreateKeyEx(HKEY_CURRENT_USER,String,0,"",REG_OPTION_NON_VOLATILE,KEY_ALL_ACCESS,0,&hKeyResults,&Disposition);
 			if (lResult==ERROR_SUCCESS) {
 				ForceDisableTLB=SendMessage(GetDlgItem(hDlg,IDC_ForceDisableTLB),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
-				RegSetValueEx(hKeyResults,"Always Disable TLB",0,REG_DWORD,(BYTE*)&ForceDisableTLB,sizeof(DWORD));
+				RegSetValueEx(hKeyResults,"Always Disable Translation Lookaside Buffer",0,REG_DWORD,(BYTE*)&ForceDisableTLB,sizeof(DWORD));
 				ForceDisableCpuRecompiler=SendMessage(GetDlgItem(hDlg,IDC_ForceDisableCpuRecompiler),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 				RegSetValueEx(hKeyResults,"Always Interpret VR4300i CPU",0,REG_DWORD,(BYTE*)&ForceDisableCpuRecompiler,sizeof(DWORD));
 				ForceEnableDMA=SendMessage(GetDlgItem(hDlg,IDC_ForceEnableDMA),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
@@ -170,9 +171,9 @@ BOOL CALLBACK DefaultOptionsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lPara
 				indx=SendMessage(GetDlgItem(hDlg,IDC_REGCACHE),CB_GETCURSEL,0,0);
 				SystemUseCache=SendMessage(GetDlgItem(hDlg,IDC_REGCACHE),CB_GETITEMDATA,indx,0);
 				RegSetValueEx(hKeyResults,"Register Caching",0,REG_DWORD,(BYTE*)&SystemUseCache,sizeof(DWORD));
-				indx=SendMessage(GetDlgItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER),CB_GETCURSEL,0,0);
-				SystemProtectMemoryEnlargeBuffer=SendMessage(GetDlgItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER),CB_GETITEMDATA,indx,0);
-				RegSetValueEx(hKeyResults,"Protect Memory / Enlarge Buffer",0,REG_DWORD,(BYTE*)&SystemProtectMemoryEnlargeBuffer,sizeof(DWORD));
+				indx=SendMessage(GetDlgItem(hDlg,IDC_MOD_MEMORY),CB_GETCURSEL,0,0);
+				SystemModifyMemory=SendMessage(GetDlgItem(hDlg,IDC_MOD_MEMORY),CB_GETITEMDATA,indx,0);
+				RegSetValueEx(hKeyResults,"Modify Memory",0,REG_DWORD,(BYTE*)&SystemModifyMemory,sizeof(DWORD));
 				indx=SendMessage(GetDlgItem(hDlg,IDC_CF),CB_GETCURSEL,0,0);
 				SystemCF=SendMessage(GetDlgItem(hDlg,IDC_CF),CB_GETITEMDATA,indx,0);
 				RegSetValueEx(hKeyResults,"Counter Factor",0,REG_DWORD,(BYTE*)&SystemCF,sizeof(DWORD));
@@ -631,16 +632,17 @@ BOOL CALLBACK RomSettingsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam) 
 		if (ForceDisableTLB) FixFDTLBtoNonFDTLB=TRUE;		
 		if (CPURunning) SetDlgItemText(hDlg,IDC_ROMSETTWARN,GS(ROMSETTWARN));
 		SetDlgItemText(hDlg,IDC_REGCACHE_TEXT,GS(REG_CACHE));
-		SetDlgItemText(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER_TEXT,GS(SMCM_PROTECTED));
+		SetDlgItemText(hDlg,IDC_MOD_MEMORY_TEXT,GS(MOD_MEMORY));
 		SetDlgItemText(hDlg,IDC_SAVE_TYPE_TEXT,GS(ROM_SAVE_TYPE));
 		SetDlgItemText(hDlg,IDC_CF_TEXT,GS(ROM_COUNTER_FACTOR));
 		SetDlgItemText(hDlg,IDC_RECOMPILER_SETTINGS,GS(RECOMPILER_SETTINGS));
 		AddDropDownItem(hDlg,IDC_REGCACHE,DEFAULT_TEXT,0,&RomUseCache);
 		AddDropDownItem(hDlg,IDC_REGCACHE,ON,REG_CACHE_ON,&RomUseCache);
 		AddDropDownItem(hDlg,IDC_REGCACHE,OFF,REG_CACHE_OFF,&RomUseCache);
-		AddDropDownItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER,DEFAULT_TEXT,0,&RomProtectMemoryEnlargeBuffer);
-		AddDropDownItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER,ON,PROTECT_MEMORY_ENLARGE_BUFFER_ON,&RomProtectMemoryEnlargeBuffer);
-		AddDropDownItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER,OFF,PROTECT_MEMORY_ENLARGE_BUFFER_OFF,&RomProtectMemoryEnlargeBuffer);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,DEFAULT_TEXT,0,&RomModifyMemory);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,MOD_MEMORY_PROTECT_TEXT,MOD_MEMORY_PROTECT,&RomModifyMemory);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,MOD_MEMORY_CHANGE_TEXT,MOD_MEMORY_CHANGE,&RomModifyMemory);
+		AddDropDownItem(hDlg,IDC_MOD_MEMORY,MOD_MEMORY_NONE_TEXT,MOD_MEMORY_NONE,&RomModifyMemory);
 		AddDropDownItem(hDlg,IDC_SAVE_TYPE,DEFAULT_TEXT,Default,&RomSaveUsing);
 		AddDropDownItem(hDlg,IDC_SAVE_TYPE,SAVE_4K_EEPROM,EEPROM_4K,&RomSaveUsing);
 		AddDropDownItem(hDlg,IDC_SAVE_TYPE,SAVE_16K_EEPROM,EEPROM_16K,&RomSaveUsing);
@@ -659,7 +661,6 @@ BOOL CALLBACK RomSettingsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam) 
 		SetFlagControl(hDlg,&RomDelaySI,IDC_DELAY_SI,ROM_DELAY_SI);
 		SetFlagControl(hDlg,&RomRspRecompiler,IDC_RSP_RECOMPILER,FORCE_RSP_RECOMPILER);
 		SetFlagControl(hDlg,&RomSkipBps,IDC_SKIP_BREAKPOINTS,SPECIAL_BREAK);
-		SetFlagControl(hDlg,&RomCCMod,IDC_CC_MOD,CC_MOD);
 		SetFlagControl(hDlg,&RomCpuRecompiler,IDC_CPU_RECOMPILER,CORE_RECOMPILER);
 		SetFlagControl(hDlg,&RomVirtualSD,IDC_VirtualSD,VIRTUALSD_LANG);
 		SetFlagControl(hDlg,&RomJumperPak,IDC_JUMPER_PAK,JUMPER_PAK);
@@ -684,9 +685,9 @@ BOOL CALLBACK RomSettingsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam) 
 		if (strlen(RomName)==0||ForceEnableDMA) EnableWindow(GetDlgItem(hDlg,IDC_ALIGN_DMA),FALSE);
 		if (strlen(RomName)==0||!RomCpuRecompiler) {
 			EnableWindow(GetDlgItem(hDlg,IDC_REGCACHE),FALSE);
-			EnableWindow(GetDlgItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER),FALSE);
+			EnableWindow(GetDlgItem(hDlg,IDC_MOD_MEMORY),FALSE);
 		}
-		if (strlen(RomName)==0||!RomCpuRecompiler||RomProtectMemoryEnlargeBuffer==PROTECT_MEMORY_ENLARGE_BUFFER_ON) EnableWindow(GetDlgItem(hDlg,IDC_CC_MOD),FALSE);
+
 		if (strlen(RomName)==0||!RomCpuRecompiler||RomCF>1) EnableWindow(GetDlgItem(hDlg,IDC_CF1_CF0),FALSE);
 		if (strlen(RomName)==0||strcmp(RSPDLL,"RSP.dll")!=0||strcmp(GfxDLL,"Icepir8sLegacyLLE.dll")!=0||strcmp(RomName,"THE LEGEND OF ZELDA")==0||strcmp(RomName,"THE MASK OF MUJURA")==0||strcmp(RomName,"ZELDA MAJORA'S MASK")==0||strcmp(RomName,"BANJO KAZOOIE 2")==0||strcmp(RomName,"BANJO TOOIE")==0||strcmp(RomName,"CONKER BFD")==0||strcmp(RomName,"DONKEY KONG 64")==0||strcmp(RomName,"JET FORCE GEMINI")==0||strcmp(RomName,"STAR TWINS")==0||strcmp(RomName,"Perfect Dark")==0) EnableWindow(GetDlgItem(hDlg,IDC_RSP_RECOMPILER),FALSE);
 		if (strlen(RomName)==0||strcmp(AudioDLL,"Shankle_Audio.dll")!=0) EnableWindow(GetDlgItem(hDlg,SHANKLE_AZI_AI),FALSE);
@@ -702,13 +703,12 @@ BOOL CALLBACK RomSettingsProc (HWND hDlg,UINT uMsg,WPARAM wParam,LPARAM lParam) 
 			RomCF=SendMessage(GetDlgItem(hDlg,IDC_CF),CB_GETITEMDATA,indx,0);
 			indx=SendMessage(GetDlgItem(hDlg,IDC_REGCACHE),CB_GETCURSEL,0,0);
 			RomUseCache=SendMessage(GetDlgItem(hDlg,IDC_REGCACHE),CB_GETITEMDATA,indx,0);
-			indx=SendMessage(GetDlgItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER),CB_GETCURSEL,0,0);
-			RomProtectMemoryEnlargeBuffer=SendMessage(GetDlgItem(hDlg,IDC_PROTECT_MEMORY_ENLARGE_BUFFER),CB_GETITEMDATA,indx,0);
+			indx=SendMessage(GetDlgItem(hDlg,IDC_MOD_MEMORY),CB_GETCURSEL,0,0);
+			RomModifyMemory=SendMessage(GetDlgItem(hDlg,IDC_MOD_MEMORY),CB_GETITEMDATA,indx,0);
 			RomAudioSignal=SendMessage(GetDlgItem(hDlg,IDC_AUDIO_SIGNAL),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 			RomDelaySI=SendMessage(GetDlgItem(hDlg,IDC_DELAY_SI),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 			RomRspRecompiler=SendMessage(GetDlgItem(hDlg,IDC_RSP_RECOMPILER),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 			RomSkipBps=SendMessage(GetDlgItem(hDlg,IDC_SKIP_BREAKPOINTS),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
-			RomCCMod=SendMessage(GetDlgItem(hDlg,IDC_CC_MOD),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 			RomCpuRecompiler=SendMessage(GetDlgItem(hDlg,IDC_CPU_RECOMPILER),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 			RomVirtualSD=SendMessage(GetDlgItem(hDlg,IDC_VirtualSD),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;
 			RomJumperPak=SendMessage(GetDlgItem(hDlg,IDC_JUMPER_PAK),BM_GETSTATE,0,0)==BST_CHECKED?TRUE:FALSE;

@@ -246,6 +246,7 @@ void EndEmulation () {
 int DelaySlotEffectsCompare (DWORD PC,DWORD Reg1,DWORD Reg2) {
 	OPCODE Command;
 	if (!r4300i_LW_VAddr(PC+4,&Command.Hex)) return TRUE;
+	if (ModifyMemory==MOD_MEMORY_CHANGE&&(Command.Hex>>16)==0x7C7C) Command.Hex=OrigMem[(Command.Hex&0xFFFF)].OriginalValue;
 	switch (Command.op) {
 	case R4300i_SPECIAL:
 		switch (Command.funct) {
@@ -365,6 +366,7 @@ int DelaySlotEffectsCompare (DWORD PC,DWORD Reg1,DWORD Reg2) {
 int DelaySlotEffectsJump (DWORD JumpPC) {
 	OPCODE Command;
 	if (!r4300i_LW_VAddr(JumpPC,&Command.Hex)) return TRUE;
+	if (ModifyMemory==MOD_MEMORY_CHANGE&&(Command.Hex>>16)==0x7C7C) Command.Hex=OrigMem[(Command.Hex&0xFFFF)].OriginalValue;
 	switch (Command.op) {
 	case R4300i_SPECIAL:
 		switch (Command.funct) {
@@ -708,6 +710,7 @@ BOOL Machine_SaveState() {
 		GetInstantSaveDir(Directory);
 		sprintf(FileName,"%s%s",Directory,CurrentSave);
 	} else sprintf(FileName,"%s",SaveAsFileName);
+	if (ModifyMemory==MOD_MEMORY_CHANGE) ResetRecompCode();
 	hSaveFile=CreateFile(FileName,GENERIC_WRITE|GENERIC_READ,FILE_SHARE_READ,0,OPEN_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_RANDOM_ACCESS,0);
 	if (hSaveFile==INVALID_HANDLE_VALUE) {
 		switch (GetLastError()) {

@@ -163,7 +163,7 @@ char*GS               (int StringID);
 #define AllocateCompile_SD_MENUDES	153
 #define EXTRA_PROJECT64			154
 #define PLUGINS_INITIALIZING	155
-#define SMCM_PROTECTED			156
+#define MOD_MEMORY			156
 #define FORCE_RSP_RECOMPILER	157
 #define USUALLYONTOP_OFF		158
 #define MSG_PLS_START			159
@@ -184,7 +184,7 @@ char*GS               (int StringID);
 #define STATUSBAR_OFF				174
 #define CREATE_STATUS_BAR			175
 #define OPTION_AUTO_BROWSER			176
-#define CC_MOD					177
+#define MOD_MEMORY_NONE_TEXT		177
 #define FORCE_DISABLE_RECOMPILER		178
 #define ROM_ALIGN_DMA			179
 #define MSG_CPU_PAUSED			180
@@ -234,4 +234,5 @@ char*GS               (int StringID);
 #define VIDEOTOSCREEN_OFF		224
 #define RGBREC_ON			225
 #define RGBREC_OFF			226
-
+#define MOD_MEMORY_PROTECT_TEXT		227
+#define MOD_MEMORY_CHANGE_TEXT		228

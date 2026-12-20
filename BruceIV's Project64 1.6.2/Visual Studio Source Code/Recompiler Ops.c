@@ -1869,14 +1869,9 @@ void Compile_R4300i_SWR (BLOCK_SECTION*Section) {
 		UnProtectGPR(Section,Opcode.base);
 	} else {
 		TempReg1=Map_TempReg(Section,x86_Any,Opcode.base,FALSE);
-		if (Opcode.immediate==0) {
-		} else if (Opcode.immediate==1) {
-			IncX86reg(TempReg1);
-		} else if (Opcode.immediate==0xFFFF) {
-			DecX86reg(TempReg1);
-		} else {
-			AddConstToX86Reg(TempReg1,(short)Opcode.immediate);
-		}
+		if (Opcode.immediate==1) IncX86reg(TempReg1);
+		else if (Opcode.immediate==0xFFFF) DecX86reg(TempReg1);
+		else AddConstToX86Reg(TempReg1,(short)Opcode.immediate);
 	}
 	if (UseTLB) {
 		TempReg2=Map_TempReg(Section,x86_Any,-1,FALSE);
@@ -1898,13 +1893,9 @@ void Compile_R4300i_SWR (BLOCK_SECTION*Section) {
 	AndVariableDispToX86Reg(SWR_MASK,Value,Offset,4);
 	if (!IsConst(Opcode.rt)||MipsRegLo(Opcode.rt)!=0) {
 		MoveVariableDispToX86Reg(SWR_SHIFT,shift,Offset,4);
-		if (IsConst(Opcode.rt)) {
-			MoveConstToX86reg(MipsRegLo(Opcode.rt),Offset);
-		} else if (IsMapped(Opcode.rt)) {
-			MoveX86RegToX86Reg(MipsRegLo(Opcode.rt),Offset);
-		} else {
-			MoveVariableToX86reg(&GPR[Opcode.rt].UW[0],Offset);
-		}
+		if (IsConst(Opcode.rt)) MoveConstToX86reg(MipsRegLo(Opcode.rt),Offset);
+		else if (IsMapped(Opcode.rt)) MoveX86RegToX86Reg(MipsRegLo(Opcode.rt),Offset);
+		else MoveVariableToX86reg(&GPR[Opcode.rt].UW[0],Offset);
 		ShiftLeftSign(Offset);
 		AddX86RegToX86Reg(Value,Offset);
 	}
@@ -1914,9 +1905,7 @@ void Compile_R4300i_SWR (BLOCK_SECTION*Section) {
 		MoveVariableDispToX86Reg(TLB_WriteMap,TempReg2,TempReg2,4);
 		CompileWriteTLBMiss(Section,TempReg1,TempReg2);
 		MoveX86regToX86regPointer(Value,TempReg1,TempReg2);
-	} else {
-		MoveX86regToN64Mem(Value,TempReg1);
-	}
+	} else MoveX86regToN64Mem(Value,TempReg1);
 }
 void Compile_R4300i_SDL (BLOCK_SECTION*Section) {
 	if (Opcode.base!=0) {UnMap_GPR(Section,Opcode.base,TRUE);}
@@ -1936,7 +1925,7 @@ void Compile_R4300i_SDR (BLOCK_SECTION*Section) {
 }
 void _fastcall ClearRecompilerCache (DWORD Address) {
 	if (!TranslateVaddr(&Address)||Address>=RDRAMsize) return;
-	DWORD Block=Address>>12,SetMem=CCMod?0x4EA1:0x1000;
+	DWORD Block=Address>>12,SetMem=strcmp(RomName,"THE LEGEND OF ZELDA")==0&&ModifyMemory==MOD_MEMORY_NONE?0x4EA1:0x1000;
 	if (N64_Blocks.NoOfRDRAMBlocks[Block]>0) {
 		N64_Blocks.NoOfRDRAMBlocks[Block]=0;
 		memset(JumpTable+(Block<<10),0,SetMem);

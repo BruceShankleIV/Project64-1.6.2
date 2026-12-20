@@ -34,7 +34,7 @@ extern "C" {
 #include "Settings API.h"
 #include "ROM Browser.h"
 #include "Language.h"
-/*Source Code V26 Release 1.09. Made at 03:47PM on 12/15/2026*/
+/*Source Code V26 R1.1 WIP (Change Memory In Testing). Made at 04:20PM on 12/20/2026*/
 #define AppName						"BruceIV's Project64 1.6.2"
 #define IniName						"Game.ini"
 #define CheatIniName				"Cheat.ini"
@@ -44,8 +44,9 @@ extern "C" {
 #define ID_LANG_SELECT			2000
 #define REG_CACHE_ON		1
 #define REG_CACHE_OFF		2
-#define PROTECT_MEMORY_ENLARGE_BUFFER_ON		1
-#define PROTECT_MEMORY_ENLARGE_BUFFER_OFF		2
+#define MOD_MEMORY_PROTECT	1
+#define MOD_MEMORY_CHANGE	2
+#define MOD_MEMORY_NONE		3
 typedef struct {
 	char     szFullFileName[MAX_PATH+1];
 	char     Status[60];
@@ -73,7 +74,7 @@ typedef struct {
 extern ITEM_LIST ItemList;
 extern LARGE_INTEGER Frequency,Frames[9],LastFrame;
 extern BOOL AutoSleep,AutoHide,CreateStatusBar,RecordRGB,Recursion,LimitFPS,SpeedCap,AutoFullScreen,SystemCF,UsuallyonTop,VideoToScreen,BasicMode,AutoRefreshRomBrowser,DelayHandlePluginsAndEmulationStartup,FirstBoot,UserCancelPluginInit,RefreshRomBrowserOnShutdown,FixFEDMAtoNonFEDMA,FixFDCPURtoNonFDCPUR,FixFDTLBtoNonFDTLB;
-extern DWORD CurrentFrame,SystemUseCache,SystemProtectMemoryEnlargeBuffer,RomsToRemember,RomDirsToRemember;
+extern DWORD CurrentFrame,SystemUseCache,SystemModifyMemory,RomsToRemember,RomDirsToRemember;
 extern HWND hMainWindow,hHiddenWindow,hStatusWnd,hRomList;
 extern char CurrentSave[256];
 extern HMENU hMainMenu;

@@ -34,7 +34,7 @@
 #include "UnZIP.h"
 #include "Resource.h"
 #include "ROM Tools Common.h"
-DWORD RomFileSize,VirtualSD,RomVirtualSD,SaveUsing,RomSaveUsing,CPUType,UseTLB,RomUseTLB,FiftyNineHertz,RomFiftyNineHertz,RomJAI,AudioSignal,RomAudioSignal,RomCF,UseCache,RomUseCache,RomShankleAziAI,SyncGametoAudio,RomSyncGametoAudio,Lag,RomLag,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,AlignDMA,RomAlignDMA,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,DelaySI,SkipBps,RomSkipBps,CCMod,RomCCMod,RomDelaySI,RomRspRecompiler,CpuRecompiler,RomCpuRecompiler,ProtectMemoryEnlargeBuffer,RomProtectMemoryEnlargeBuffer,JumperPak,RomJumperPak,ForceAuto16kbit,ForceDisableTLB,ForceDisableCpuRecompiler,ForceEnableDMA,SkipAudioClear,ApplySkipAudioClear,EmulateAI;
+DWORD RomFileSize,VirtualSD,RomVirtualSD,SaveUsing,RomSaveUsing,CPUType,UseTLB,RomUseTLB,FiftyNineHertz,RomFiftyNineHertz,RomJAI,AudioSignal,RomAudioSignal,RomCF,UseCache,RomUseCache,RomShankleAziAI,SyncGametoAudio,RomSyncGametoAudio,Lag,RomLag,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,AlignDMA,RomAlignDMA,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,DelaySI,SkipBps,RomSkipBps,RomDelaySI,RomRspRecompiler,CpuRecompiler,RomCpuRecompiler,ModifyMemory,RomModifyMemory,JumperPak,RomJumperPak,ForceAuto16kbit,ForceDisableTLB,ForceDisableCpuRecompiler,ForceEnableDMA,SkipAudioClear,ApplySkipAudioClear,EmulateAI;
 char CurrentFileName[MAX_PATH+1]={""},RomName[MAX_PATH+1]={""},RomHeader[0x1000],LastRoms[10][MAX_PATH+1],LastDirs[10][MAX_PATH+1];
 BOOL IsValidRomImage (BYTE Test[4]);
 void SaveRecentDirs () {
@@ -410,9 +410,8 @@ void ReadRomSettings() {
 	RomLag=FALSE;
 	if (ForceDisableTLB) RomUseTLB=FALSE;
 	else RomUseTLB=TRUE;
-	RomCCMod=FALSE;
 	RomUseCache=0;
-	RomProtectMemoryEnlargeBuffer=0;
+	RomModifyMemory=0;
 	if (strlen(RomName)>0) {
 		LPSTR IniFileName;
 		char String[100],Identifier[100],GameName[200],WinTitle[100];
@@ -454,18 +453,17 @@ void ReadRomSettings() {
 		_GetPrivateProfileString(Identifier,"Recompile VR4300i CPU","",String,sizeof(String),IniFileName);
 		if (strcmp(String,"OFF")==0) RomCpuRecompiler=FALSE;
 		if (RomCpuRecompiler) {
-			_GetPrivateProfileString(Identifier,"TLB","",String,sizeof(String),IniFileName);
+			_GetPrivateProfileString(Identifier,"Translation Lookaside Buffer","",String,sizeof(String),IniFileName);
 			if (strcmp(String,"OFF")==0) RomUseTLB=FALSE;
 			_GetPrivateProfileString(Identifier,"Lag","",String,sizeof(String),IniFileName);
 			if (strcmp(String,"ON")==0||RomCF>1) RomLag=TRUE;
 			_GetPrivateProfileString(Identifier,"Register Caching","",String,sizeof(String),IniFileName);
 			if (strcmp(String,"ON")==0) RomUseCache=REG_CACHE_ON;
-			else if (strcmp(String,"OFF")==0) RomUseCache=REG_CACHE_OFF;
-			_GetPrivateProfileString(Identifier,"Protect Memory / Enlarge Buffer","",String,sizeof(String),IniFileName);
-			if (strcmp(String,"ON")==0) RomProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_ON;
-			else if (strcmp(String,"OFF")==0) RomProtectMemoryEnlargeBuffer=PROTECT_MEMORY_ENLARGE_BUFFER_OFF;
-			_GetPrivateProfileString(Identifier,"Clear Cache Mod","",String,sizeof(String),IniFileName);
-			if (RomProtectMemoryEnlargeBuffer!=PROTECT_MEMORY_ENLARGE_BUFFER_ON&&(strcmp(String,"ON")==0||strcmp(RomName,"THE LEGEND OF ZELDA")==0&&strcmp(String,"OFF")!=0)) RomCCMod=TRUE;
+			if (strcmp(String,"OFF")==0) RomUseCache=REG_CACHE_OFF;
+			_GetPrivateProfileString(Identifier,"Modify Memory","",String,sizeof(String),IniFileName);
+			if (strcmp(String,"Protect")==0) RomModifyMemory=MOD_MEMORY_PROTECT;
+			if (strcmp(String,"Change")==0) RomModifyMemory=MOD_MEMORY_CHANGE;
+			if (strcmp(String,"None")==0) RomModifyMemory=MOD_MEMORY_NONE;
 		} else RomUseTLB=FALSE;
 		_GetPrivateProfileString(Identifier,"Game Name","",GameName,sizeof(GameName),IniFileName);
 		if (strlen(RomName)==0) strcpy(RomName,"(INTERNAL NAME UNAVAILABLE)");
@@ -764,9 +762,7 @@ void SaveRomSettings () {
 	if (!FixFDCPURtoNonFDCPUR&&!ForceDisableCpuRecompiler) _WritePrivateProfileString(Identifier,"Recompile VR4300i CPU",RomCpuRecompiler?"Default":"OFF",GetIniFileName());
 
 	if (RomCpuRecompiler) {
-		if (RomCCMod&&RomProtectMemoryEnlargeBuffer!=PROTECT_MEMORY_ENLARGE_BUFFER_ON) _WritePrivateProfileString(Identifier,"Clear Cache Mod","ON",GetIniFileName());
-		else _WritePrivateProfileString(Identifier,"Clear Cache Mod",(strcmp(RomName,"THE LEGEND OF ZELDA")==0)?"OFF":"Default",GetIniFileName());
-		if (!FixFDTLBtoNonFDTLB&&!ForceDisableTLB) _WritePrivateProfileString(Identifier,"TLB",RomUseTLB?"Default":"OFF",GetIniFileName());
+		if (!FixFDTLBtoNonFDTLB&&!ForceDisableTLB) _WritePrivateProfileString(Identifier,"Translation Lookaside Buffer",RomUseTLB?"Default":"OFF",GetIniFileName());
 		_WritePrivateProfileString(Identifier,"Lag",(RomLag&&RomCF==1)?"ON":"Default",GetIniFileName());
 		switch (RomUseCache) {
 		case REG_CACHE_ON: sprintf(String,"ON"); break;
@@ -774,18 +770,18 @@ void SaveRomSettings () {
 		default: sprintf(String,"Default");
 		}
 		_WritePrivateProfileString(Identifier,"Register Caching",String,GetIniFileName());
-		switch (RomProtectMemoryEnlargeBuffer) {
-		case PROTECT_MEMORY_ENLARGE_BUFFER_ON: sprintf(String,"ON"); break;
-		case PROTECT_MEMORY_ENLARGE_BUFFER_OFF: sprintf(String,"OFF"); break;
+		switch (RomModifyMemory) {
+		case MOD_MEMORY_PROTECT: sprintf(String,"Protect"); break;
+		case MOD_MEMORY_CHANGE: sprintf(String,"Change"); break;
+		case MOD_MEMORY_NONE: sprintf(String,"None"); break;
 		default: sprintf(String,"Default");
 		}
-		_WritePrivateProfileString(Identifier,"Protect Memory / Enlarge Buffer",String,GetIniFileName());
+		_WritePrivateProfileString(Identifier,"Modify Memory",String,GetIniFileName());
 	} else if (!FixFDCPURtoNonFDCPUR&&!ForceDisableCpuRecompiler) {
-		_WritePrivateProfileString(Identifier,"Clear Cache Mod","Default",GetIniFileName());
-		_WritePrivateProfileString(Identifier,"TLB","Default",GetIniFileName());
+		_WritePrivateProfileString(Identifier,"Translation Lookaside Buffer","Default",GetIniFileName());
 		_WritePrivateProfileString(Identifier,"Lag","Default",GetIniFileName());
 		_WritePrivateProfileString(Identifier,"Register Caching","Default",GetIniFileName());
-		_WritePrivateProfileString(Identifier,"Protect Memory / Enlarge Buffer","Default",GetIniFileName());
+		_WritePrivateProfileString(Identifier,"Modify Memory","Default",GetIniFileName());
 	}
 }
 void SetRomDirectory (char*Directory) {
