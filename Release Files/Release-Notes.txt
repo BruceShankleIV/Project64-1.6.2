@@ -1,7 +1,7 @@
-Go to the very bottom for release changes!
+This is a PreRelease of Version 26 Release 1.1. It fixes a regression for Majora's Mask for Low Level Emulation graphics support using an old Memory Modification setting called Change Memory & Cache. However, since this option is unreliable, I intend to fully test Majora's Mask with the setting to make sure there are no problems.
+If you would like to assist, please report back to me your testing results at the server for reporting bugs: discord.gg/cHDxa9vzQM
 
-*This release should obsolete all previous (published before this date) releases of Project64 in terms of plugin, database, retail game, and ROMhack support for Windows PCs. So if you have any previous release of Project64 installed on your PC for casual gaming (not hacking) purposes, I suggest migrating to this one.
-
+Old Release Notes:
 To set this up, you'll need to download the current BruceIV-Project64 zip file to obtain a copy of the emulator package for your Windows PC. After extracting the folder inside, you can begin playing retail and ROMhacked N64 games right away. There is no installation process. If you ever get a prompt to install my Project64 1.6.2, be wary of malware. My Project64 1.6.2 is released as PORTABLE ONLY!
 
 If desiring to patch ROMhacks, you'll need to use the Tool64 app in the Apps folder to convert baseROMs to big endian .z64 if they aren't already, then you can either use flips.exe to apply a patch for a single ROMhack, or use the FlipsAutoPatcher-v2.1.1.exe for patching multiple ROMhacks at a time. ROMhacks can be obtained from https://github.com/BruceShankleIV/Project64-1.6.2-ROMhacks-Collection
