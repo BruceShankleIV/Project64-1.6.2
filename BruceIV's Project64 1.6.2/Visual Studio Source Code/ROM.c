@@ -34,7 +34,7 @@
 #include "UnZIP.h"
 #include "Resource.h"
 #include "ROM Tools Common.h"
-DWORD RomFileSize,VirtualSD,RomVirtualSD,SaveUsing,RomSaveUsing,CPUType,UseTLB,RomUseTLB,FiftyNineHertz,RomFiftyNineHertz,RomJAI,AudioSignal,RomAudioSignal,RomCF,UseCache,RomUseCache,RomShankleAziAI,SyncGametoAudio,RomSyncGametoAudio,Lag,RomLag,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,AlignDMA,RomAlignDMA,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,DelaySI,SkipBps,RomSkipBps,RomDelaySI,RomRspRecompiler,CpuRecompiler,RomCpuRecompiler,ModifyMemory,RomModifyMemory,JumperPak,RomJumperPak,ForceAuto16kbit,ForceDisableTLB,ForceDisableCpuRecompiler,ForceEnableDMA,SkipAudioClear,ApplySkipAudioClear,EmulateAI;
+DWORD RomFileSize,VirtualSD,RomVirtualSD,SaveUsing,RomSaveUsing,CPUType,UseTLB,RomUseTLB,FiftyNineHertz,RomFiftyNineHertz,RomJAI,AudioSignal,RomAudioSignal,RomCF,UseCache,RomUseCache,RomShankleAziAI,SyncGametoAudio,RomSyncGametoAudio,Lag,RomLag,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,AlignDMA,RomAlignDMA,DelayRDP,RomDelayRDP,DelayRSP,RomDelayRSP,TLoZmod,RomTLoZmod,DelaySI,SkipBps,RomSkipBps,RomDelaySI,RomRspRecompiler,CpuRecompiler,RomCpuRecompiler,ModifyMemory,RomModifyMemory,JumperPak,RomJumperPak,ForceAuto16kbit,ForceDisableTLB,ForceDisableCpuRecompiler,ForceEnableDMA,SkipAudioClear,ApplySkipAudioClear,EmulateAI;
 char CurrentFileName[MAX_PATH+1]={""},RomName[MAX_PATH+1]={""},RomHeader[0x1000],LastRoms[10][MAX_PATH+1],LastDirs[10][MAX_PATH+1];
 BOOL IsValidRomImage (BYTE Test[4]);
 void SaveRecentDirs () {
@@ -410,6 +410,7 @@ void ReadRomSettings() {
 	RomLag=FALSE;
 	if (ForceDisableTLB) RomUseTLB=FALSE;
 	else RomUseTLB=TRUE;
+	RomTLoZmod=FALSE;
 	RomUseCache=0;
 	RomModifyMemory=0;
 	if (strlen(RomName)>0) {
@@ -463,7 +464,11 @@ void ReadRomSettings() {
 			_GetPrivateProfileString(Identifier,"Modify Memory","",String,sizeof(String),IniFileName);
 			if (strcmp(String,"Protect")==0) RomModifyMemory=MOD_MEMORY_PROTECT;
 			if (strcmp(String,"Change")==0) RomModifyMemory=MOD_MEMORY_CHANGE;
-			if (strcmp(String,"None")==0) RomModifyMemory=MOD_MEMORY_NONE;
+			if (strcmp(String,"None")==0) {
+				RomModifyMemory=MOD_MEMORY_NONE;
+				_GetPrivateProfileString(Identifier,"TLoZmod","",String,sizeof(String),IniFileName);
+				if (strcmp(String,"ON")==0||strcmp(RomName,"THE LEGEND OF ZELDA")==0&&strcmp(String,"OFF")!=0) RomTLoZmod=TRUE;
+			}
 		} else RomUseTLB=FALSE;
 		_GetPrivateProfileString(Identifier,"Game Name","",GameName,sizeof(GameName),IniFileName);
 		if (strlen(RomName)==0) strcpy(RomName,"(INTERNAL NAME UNAVAILABLE)");
@@ -694,8 +699,8 @@ void OpenChosenFile(void) {
 		EnableWindow(hRomList,FALSE);
 	}
 	SetCurrentSaveState(hMainWindow,ID_CURRENTSAVE_DEFAULT);
-	CloseCheatWindow();
 	HandlePluginsAndEmulationStartup();
+	CloseCheatWindow();
 	if (AutoFullScreen) {
 		timeBeginPeriod(16);
 		Sleep(200);

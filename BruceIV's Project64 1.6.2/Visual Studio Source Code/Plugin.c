@@ -315,6 +315,7 @@ void HandlePluginsAndEmulationStartup () {
 		VirtualSD=RomVirtualSD;
 		FiftyNineHertz=RomFiftyNineHertz;
 		DelaySI=RomDelaySI;
+		TLoZmod=RomTLoZmod;
 		SkipBps=RomSkipBps;
 		CpuRecompiler=RomCpuRecompiler;
 		UseTLB=RomUseTLB;

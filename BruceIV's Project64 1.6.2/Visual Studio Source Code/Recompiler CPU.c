@@ -347,7 +347,7 @@ void OpcodeMapRecompiler (BLOCK_SECTION*Section) {
 	case R4300i_SDL: Compile_R4300i_SDL(Section); break;
 	case R4300i_SDR: Compile_R4300i_SDR(Section); break;
 	case R4300i_SWR: Compile_R4300i_SWR(Section); break;
-	case R4300i_CACHE: if (ModifyMemory!=MOD_MEMORY_PROTECT) Compile_R4300i_CACHE(Section); break; // This is the only Opcode in Recompiler unmapped in Interpreter!
+	case R4300i_CACHE: if (ModifyMemory!=MOD_MEMORY_PROTECT) Compile_R4300i_CACHE(Section); break; // This is the only Opcode unmapped in Interpreter!
 	case R4300i_LL: Compile_R4300i_LL(Section); break;
 	case R4300i_LWC1: Compile_R4300i_LWC1(Section); break;
 	case R4300i_LDC1: Compile_R4300i_LDC1(Section); break;
@@ -367,7 +367,8 @@ void OpcodeMapRecompiler (BLOCK_SECTION*Section) {
 	break;
 	default:
 		if (ModifyMemory==MOD_MEMORY_PROTECT) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ModifyMemory==MOD_MEMORY_PROTECT\n\nThe emulator has crashed on a reserved Opcode at this location\n\nNeeds “Recompile VR4300i CPU=OFF”?");
-		else HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ModifyMemory==MOD_MEMORY_PROTECT-else\n\nThe emulator has crashed on a reserved Opcode at this location.\n\nNeeds “Modify Memory=Protect”?");
+		else if (strcmp(RomName,"THE LEGEND OF ZELDA")==0&&!TLoZmod) HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ModifyMemory==MOD_MEMORY_PROTECT-else-THE LEGEND OF ZELDA&&!TLoZmod\n\nThe emulator has crashed on a reserved Opcode at this location.\n\nNeeds “TLoZmod=OFF” removed?");
+		else HandleEmulationCrash("OpcodeMapRecompiler-switch (Opcode.op)-default:-ModifyMemory==MOD_MEMORY_PROTECT-else-THE LEGEND OF ZELDA&&!TLoZmod-else\n\nThe emulator has crashed on a reserved Opcode at this location.\n\nNeeds “Modify Memory=Protect” or “TLoZmod=ON”?");
 	}
 }
 void InitializeInitialCompilerVariable () {
